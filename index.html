@@ -1795,7 +1795,7 @@
         }
 
         const finalCanvas = wrapWithBorder(frames, state.stripMode);
-        const dataUrl = finalCanvas.toDataURL("image/png");
+       const dataUrl = finalCanvas.toDataURL("image/jpeg", 0.85);
         const item = {
           id: uid(),
           dataUrl,
