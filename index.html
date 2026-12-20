@@ -1776,7 +1776,7 @@
           });
         }
 
-        const frames = [];
+       const frames = [];
         const shots = state.stripMode ? 4 : 1;
         for (let i = 0; i < shots; i++) {
           if (state.timerOn) {
@@ -1795,17 +1795,19 @@
         }
 
         const finalCanvas = wrapWithBorder(frames, state.stripMode);
-       const dataUrl = finalCanvas.toDataURL("image/jpeg", 0.85);
+        const downloadUrl = finalCanvas.toDataURL("image/png"); // full crisp PNG for download
+        const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.75); // tiny JPEG for localStorage
+
         const item = {
           id: uid(),
-          dataUrl,
+          dataUrl: galleryUrl,
           isStrip: state.stripMode,
           timestamp: Date.now()
         };
 
         saveToGallery(item);
         if (state.autoSave) {
-          downloadDataUrl(dataUrl, `snapbooth-${item.timestamp}.png`);
+          downloadDataUrl(downloadUrl, `snapbooth-${item.timestamp}.png`);
         }
 
         state.isCapturing = false;
