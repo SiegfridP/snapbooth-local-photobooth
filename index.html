@@ -3,299 +3,421 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapBooth — Local Photobooth Studio</title>
-  <!-- Custom SnapBooth JPEG Favicon -->
-  <link rel="icon" type="image/jpeg" href="favicon.jpeg" />
-  <!-- Free PeerJS CDN for zero-database WebRTC signaling -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
+  <title>SnapBooth — Local Photobooth</title>
+  <link rel="icon" type="image/jpeg" href="images/favicon.jpg?v=2" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    /* =====================================================================
-       DESIGN TOKENS & RESET (Zero external dependencies)
-       ===================================================================== */
     :root {
-      --bg-base: #0d1117;
-      --bg-surface: #151b23;
-      --bg-elevated: #1e2631;
-      --border-subtle: rgba(168, 213, 242, 0.14);
-      --border-strong: rgba(168, 213, 242, 0.28);
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --accent-blue: #a8d5f2;
-      --accent-blue-soft: rgba(168, 213, 242, 0.16);
-      --accent-blue-hover: #c5e3f7;
-      --accent-ink: #0f172a;
-      --accent-neon: #6ee7b7;
-      --accent-amber: #fbbf24;
+      --bg: #0f172a;
+      --bg-elevated: #1e293b;
+      --bg-soft: #263449;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #a8d5f2;
+      --accent-strong: #7cc0eb;
+      --accent-ink: #081526;
       --danger: #f87171;
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
-      --radius-pill: 999px;
-      --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.45);
-      --shadow-glow: 0 0 24px rgba(168, 213, 242, 0.28);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
     body {
-      font-family: var(--font-sans);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(168, 213, 242, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(110, 231, 183, 0.08), transparent 36%),
-        var(--bg-base);
-      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #17253d 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
-      overflow-x: hidden;
       display: flex;
       flex-direction: column;
+      line-height: 1.5;
     }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* =====================================================================
-       HEADER
-       ===================================================================== */
+    /* Header */
     .app-header {
+      max-width: 1360px;
       width: 100%;
-      max-width: 1320px;
       margin: 0 auto;
-      padding: 1.25rem 1.25rem 0.75rem;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 14px;
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
       overflow: hidden;
       flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      box-shadow: var(--shadow-glow);
+      border: none;
+      background: transparent;
+      box-shadow: 0 4px 14px rgba(168, 213, 242, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .brand-icon img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transform: scale(1.08);
       display: block;
     }
 
     .brand h1 {
-      font-size: 1.25rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .brand h1 span {
+      background: linear-gradient(135deg, #bae6fd 0%, #a8d5f2 50%, #7cc0eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .brand p {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      opacity: 0.85;
     }
 
-    .storage-pill {
+    .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.55rem;
-      padding: 0.48rem 0.9rem;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      gap: 8px;
       font-size: 0.8rem;
-      color: var(--text-secondary);
       font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
     }
 
-    .storage-dot {
+    .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--accent-blue);
-      box-shadow: 0 0 8px var(--accent-blue);
-      flex-shrink: 0;
+      background: var(--text-muted);
     }
 
-    /* =====================================================================
-       MAIN LAYOUT & CARDS
-       ===================================================================== */
+    .status-pill.waiting .status-dot { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+    .status-pill.connecting .status-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .status-pill.connected { color: #dcfce7; border-color: rgba(74, 222, 128, 0.4); }
+    .status-pill.connected .status-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-pill.error { color: #fee2e2; border-color: rgba(248, 113, 113, 0.4); }
+    .status-pill.error .status-dot { background: var(--danger); }
+
+    /* Main Grid */
     .app-main {
+      max-width: 1360px;
       width: 100%;
-      max-width: 1320px;
       margin: 0 auto;
-      padding: 0.75rem 1.25rem 2rem;
+      padding: 14px 20px;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
-      gap: 1.25rem;
-      align-items: start;
+      grid-template-columns: minmax(0, 1.55fr) minmax(330px, 0.95fr);
+      gap: 16px;
       flex: 1;
+      align-items: start;
     }
 
     .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      min-width: 0;
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
     }
 
-    /* =====================================================================
-       DUO MODE PANEL
-       ===================================================================== */
-    .duo-panel {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .duo-top {
+    .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 10px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
-    .duo-title {
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-primary);
+      gap: 8px;
     }
 
-    .duo-status-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.22rem 0.65rem;
-      border-radius: var(--radius-pill);
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-
-    .duo-status-badge.waiting {
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--accent-amber);
-      border-color: rgba(251, 191, 36, 0.35);
-    }
-
-    .duo-status-badge.connected {
-      background: rgba(110, 231, 183, 0.14);
-      color: var(--accent-neon);
-      border-color: rgba(110, 231, 183, 0.35);
-    }
-
-    .duo-status-badge.error {
-      background: rgba(248, 113, 113, 0.14);
-      color: var(--danger);
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-
-    .duo-controls {
+    .left-col, .right-col {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Duo Panel */
+    .duo-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .duo-row {
+      display: flex;
       flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
-    .duo-input {
-      width: 96px;
-      padding: 0.48rem 0.65rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      text-align: center;
-      outline: none;
-    }
-
-    .duo-input:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px var(--accent-blue-soft);
-    }
-
-    .room-code-box {
+    .code-box {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.25rem 0.35rem 0.25rem 0.75rem;
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px dashed rgba(168, 213, 242, 0.65);
+      border-radius: 999px;
+      padding: 4px 6px 4px 12px;
     }
 
-    .room-code-text {
-      font-size: 0.9rem;
-      font-weight: 800;
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
       letter-spacing: 0.14em;
-      color: var(--accent-blue);
+      color: var(--accent);
+    }
+
+    input[type="text"].room-input {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      width: 138px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input[type="text"].room-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(168, 213, 242, 0.16);
     }
 
     .duo-note {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      line-height: 1.4;
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
-    /* =====================================================================
-       CAMERA STAGE & VIDEO GRID
-       ===================================================================== */
+    /* Modern Buttons */
+    button, .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.65) 0%, rgba(30, 41, 59, 0.75) 100%);
+      color: #e2e8f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(2, 6, 23, 0.2);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.18s ease,
+                  border-color 0.18s ease,
+                  box-shadow 0.18s ease,
+                  color 0.18s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(71, 85, 105, 0.78) 0%, rgba(41, 55, 77, 0.9) 100%);
+      border-color: rgba(168, 213, 242, 0.4);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(2, 6, 23, 0.28);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0) scale(0.96);
+      box-shadow: 0 1px 3px rgba(2, 6, 23, 0.25);
+    }
+
+    button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(168, 213, 242, 0.28);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #c2e5fa 0%, #a8d5f2 55%, #82c4ee 100%);
+      color: var(--accent-ink);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 14px rgba(168, 213, 242, 0.25);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d2ecfc 0%, #b5ddf5 55%, #90cbf0 100%);
+      color: var(--accent-ink);
+      border-color: rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 6px 18px rgba(168, 213, 242, 0.35);
+    }
+
+    button.active {
+      background: linear-gradient(135deg, rgba(168, 213, 242, 0.26) 0%, rgba(124, 192, 235, 0.16) 100%);
+      color: #e0f2fe;
+      border-color: rgba(168, 213, 242, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 0 1px rgba(168, 213, 242, 0.18), 0 2px 10px rgba(168, 213, 242, 0.14);
+    }
+
+    button.active:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(168, 213, 242, 0.34) 0%, rgba(124, 192, 235, 0.22) 100%);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.danger {
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.3);
+      box-shadow: none;
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fee2e2;
+      box-shadow: 0 4px 12px rgba(248, 113, 113, 0.16);
+    }
+
+    button.small {
+      padding: 5px 11px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+
+    /* Segmented toggle group for Duo layout */
+    .segmented {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button.small {
+      border: 1px solid transparent;
+      background: transparent;
+      box-shadow: none;
+      padding: 4px 12px;
+      color: var(--text-muted);
+    }
+
+    .segmented button.small:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .segmented button.small.active {
+      background: rgba(168, 213, 242, 0.2);
+      color: #e0f2fe;
+      border-color: rgba(168, 213, 242, 0.45);
+      box-shadow: 0 2px 8px rgba(168, 213, 242, 0.12);
+    }
+
+    /* Camera Stage & Border Previews */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      padding: 0;
+      transition: padding 0.2s ease, background 0.2s ease, border 0.2s ease;
+    }
+
+    .stage-wrapper.border-white {
+      background: #f8fafc;
+      padding: 12px 12px 24px;
+    }
+
+    .stage-wrapper.border-dark {
+      background: #020617;
+      padding: 12px 12px 24px;
+      border: 2px solid #334155;
+    }
+
+    .stage-wrapper.border-babyblue {
+      background: #a8d5f2;
+      padding: 12px 12px 24px;
+    }
+
+    .stage-wrapper.border-film {
+      background: #111827;
+      padding: 14px 22px;
+      border-left: 8px dashed #475569;
+      border-right: 8px dashed #475569;
+    }
+
+    .stage-wrapper.border-pastel {
+      background: linear-gradient(135deg, #bfdbfe, #ddd6fe, #fbcfe8);
+      padding: 12px 12px 24px;
+    }
+
+    .stage-wrapper.border-scrapbook {
+      background: #fefce8;
+      padding: 14px 14px 26px;
+      box-shadow: inset 0 0 0 2px #e2e8f0;
+    }
+
     .camera-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #07090d;
-      border-radius: var(--radius-md);
+      aspect-ratio: 16 / 10;
+      background: #020617;
+      border-radius: 10px;
       overflow: hidden;
-      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .duo-grid {
@@ -304,1905 +426,1489 @@
       display: grid;
       grid-template-columns: 1fr;
       grid-template-rows: 1fr;
-      gap: 0;
     }
 
-    .duo-grid .remote-pane {
-      display: none;
-    }
-
-    .duo-grid.connected {
-      gap: 6px;
-      background: var(--bg-base);
-    }
-
-    .duo-grid.connected .remote-pane {
-      display: block;
-    }
-
-    .duo-grid.connected.layout-side {
+    .duo-grid.side-by-side {
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr;
     }
 
-    .duo-grid.connected.layout-stacked {
+    .duo-grid.stacked {
       grid-template-columns: 1fr;
       grid-template-rows: 1fr 1fr;
     }
 
-    .video-pane {
+    .video-slot {
       position: relative;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0a0d12;
+      background: #090e1a;
     }
 
-    .video-pane video {
+    .video-slot video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .video-pane video.mirrored {
+    .video-slot video.mirrored {
       transform: scaleX(-1);
     }
 
-    .pane-label {
-      display: none;
+    .video-label {
       position: absolute;
-      bottom: 10px;
-      left: 10px;
-      padding: 0.2rem 0.6rem;
-      border-radius: var(--radius-pill);
-      background: rgba(13, 17, 23, 0.72);
-      backdrop-filter: blur(6px);
-      color: var(--text-primary);
+      bottom: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
       font-size: 0.72rem;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .duo-grid.connected .pane-label {
-      display: inline-block;
-    }
-
-    .viewfinder-corners {
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
       pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .camera-placeholder {
       position: absolute;
-      inset: 14px;
-      border: 1px solid rgba(168, 213, 242, 0.22);
-      border-radius: 12px;
-    }
-
-    .stage-badge {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.32rem 0.72rem;
-      border-radius: var(--radius-pill);
-      background: rgba(13, 17, 23, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--text-primary);
-      z-index: 4;
-    }
-
-    .rec-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-neon);
-      box-shadow: 0 0 8px var(--accent-neon);
-      animation: pulseDot 1.8s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    .strip-progress {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 0.38rem 0.65rem;
-      border-radius: var(--radius-pill);
-      background: rgba(13, 17, 23, 0.78);
-      backdrop-filter: blur(8px);
-      z-index: 4;
-    }
-
-    .strip-progress.visible {
+      inset: 0;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      background: #0f172a;
+      color: var(--text-muted);
+      z-index: 4;
     }
 
-    .strip-pip {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
-      transition: background-color 0.2s ease, transform 0.2s ease;
+    /* Sticker Overlay Layer */
+    .sticker-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    .strip-pip.active {
-      background: var(--accent-blue);
-      transform: scale(1.25);
-      box-shadow: 0 0 8px var(--accent-blue);
+    .sticker-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      white-space: nowrap;
     }
 
-    .strip-pip.done {
-      background: var(--accent-neon);
+    .sticker-item.selected {
+      border-color: var(--accent);
+      background: rgba(168, 213, 242, 0.16);
     }
 
+    .sticker-item:active {
+      cursor: grabbing;
+    }
+
+    .sticker-badge {
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Countdown & Flash */
     .countdown-overlay {
       position: absolute;
       inset: 0;
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(13, 17, 23, 0.38);
-      backdrop-filter: blur(2px);
-      z-index: 6;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 10;
+      font-size: clamp(3.5rem, 10vw, 6rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
     }
 
     .countdown-overlay.visible {
       display: flex;
     }
 
-    .countdown-number {
-      font-size: clamp(4rem, 12vw, 7rem);
-      font-weight: 900;
-      color: var(--accent-blue);
-      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
-      line-height: 1;
-    }
-
-    @keyframes popCount {
-      0% { opacity: 0; transform: scale(1.4); }
-      25% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(0.8); }
-    }
-
     .flash-overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: #ffffff;
       opacity: 0;
       pointer-events: none;
-      z-index: 8;
+      z-index: 9999;
+      transition: opacity 0.25s ease-out;
     }
 
     .flash-overlay.flash {
-      animation: cameraFlash 0.38s ease-out;
+      opacity: 0.95;
+      transition: none;
     }
 
-    @keyframes cameraFlash {
-      0% { opacity: 0.95; }
-      100% { opacity: 0; }
-    }
-
-    .camera-error {
-      position: absolute;
-      inset: 0;
-      background: rgba(13, 17, 23, 0.94);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-      gap: 0.75rem;
-      z-index: 10;
-    }
-
-    .camera-error.visible {
-      display: flex;
-    }
-
-    .camera-error svg {
-      width: 44px;
-      height: 44px;
-      color: var(--accent-blue);
-      opacity: 0.9;
-    }
-
-    .camera-error h3 {
-      font-size: 1.1rem;
-      color: var(--text-primary);
-    }
-
-    .camera-error p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      max-width: 340px;
-    }
-
-    /* =====================================================================
-       CONTROLS, BUTTONS & SHUTTER
-       ===================================================================== */
+    /* Controls */
     .controls-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.65rem;
-      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
     }
 
-    .toggles-group {
+    .control-group {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
       flex-wrap: wrap;
-    }
-
-    .toggle-btn {
-      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      padding: 0.5rem 0.85rem;
-      min-height: 38px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .toggle-btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .toggle-btn.active {
-      background: var(--accent-blue-soft);
-      border-color: var(--accent-blue);
-      color: var(--accent-blue);
-    }
-
-    .toggle-btn.active-neon {
-      background: rgba(110, 231, 183, 0.14);
-      border-color: rgba(110, 231, 183, 0.45);
-      color: var(--accent-neon);
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.58rem 1.15rem;
-      min-height: 40px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-blue);
-      color: var(--accent-ink);
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-blue-hover);
-    }
-
-    .btn-danger-outline {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.46rem 0.85rem;
-      min-height: 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      color: var(--danger);
-      background: rgba(248, 113, 113, 0.08);
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .btn-danger-outline:hover:not(:disabled) {
-      background: rgba(248, 113, 113, 0.18);
-      border-color: var(--danger);
-    }
-
-    .shutter-wrapper {
-      display: flex;
-      justify-content: center;
-      padding: 0.25rem 0;
+      gap: 8px;
     }
 
     .shutter-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.7rem;
-      padding: 0.85rem 1.9rem;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(135deg, #b8ddf5, #8bc4ea);
+      background: linear-gradient(135deg, #c2e5fa 0%, #a8d5f2 50%, #7cc0eb 100%);
       color: var(--accent-ink);
-      font-size: 0.98rem;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 0.92rem;
       font-weight: 800;
-      letter-spacing: 0.01em;
-      box-shadow: 0 10px 26px rgba(168, 213, 242, 0.32);
+      padding: 10px 24px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(168, 213, 242, 0.32);
     }
 
     .shutter-btn:hover:not(:disabled) {
-      background: linear-gradient(135deg, #cde7f9, #9fd0f0);
-      box-shadow: 0 12px 30px rgba(168, 213, 242, 0.45);
-      transform: translateY(-1px);
+      background: linear-gradient(135deg, #d4edfc 0%, #b7def6 50%, #8bcaf0 100%);
+      color: var(--accent-ink);
+      border-color: rgba(255, 255, 255, 0.8);
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 28px rgba(168, 213, 242, 0.42);
     }
 
-    .shutter-ring {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 3px solid var(--accent-ink);
-      background: rgba(255, 255, 255, 0.65);
-      flex-shrink: 0;
-    }
-
-    /* =====================================================================
-       FILTERS BAR
-       ===================================================================== */
-    .section-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.78rem;
+    /* Customizations Sidebar Card */
+    .custom-card .section-label {
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      padding-top: 0.25rem;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-top: 12px;
+      margin-bottom: 7px;
     }
 
-    .filters-bar {
+    .custom-card .section-label:first-child {
+      margin-top: 0;
+    }
+
+    .chip-bar {
       display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding-bottom: 0.35rem;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-strong) transparent;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .filter-chip {
-      display: inline-flex;
+    .custom-card .chip-bar button.small {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+
+    .sticker-tools {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.45rem 0.8rem;
-      border-radius: var(--radius-pill);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.8rem;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .sticker-tools label {
+      font-size: 0.74rem;
       font-weight: 600;
-      white-space: nowrap;
-      flex-shrink: 0;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 115px;
     }
 
-    .filter-chip:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
+    /* Modern range slider */
+    .sticker-tools input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      max-width: 105px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      outline: none;
+      cursor: pointer;
     }
 
-    .filter-chip.active {
-      background: var(--accent-blue-soft);
-      border-color: var(--accent-blue);
-      color: var(--accent-blue);
-    }
-
-    .filter-swatch {
+    .sticker-tools input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      flex-shrink: 0;
+      background: var(--accent);
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 2px rgba(168, 213, 242, 0.28);
+      cursor: pointer;
+      transition: transform 0.14s ease;
     }
 
-    /* =====================================================================
-       LOCAL GALLERY & POLAROID CARDS
-       ===================================================================== */
-    .gallery-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+    .sticker-tools input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
     }
 
-    .gallery-header h2 {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 1.05rem;
-      font-weight: 800;
+    .sticker-tools input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 2px rgba(168, 213, 242, 0.28);
+      cursor: pointer;
     }
 
-    .count-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 24px;
-      height: 22px;
-      padding: 0 0.45rem;
-      border-radius: var(--radius-pill);
-      background: var(--accent-blue-soft);
-      color: var(--accent-blue);
-      font-size: 0.75rem;
-      font-weight: 700;
+    .icon-circle {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    /* Gallery */
+    .gallery-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
     .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 0.85rem;
-      max-height: 640px;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      max-height: 210px;
       overflow-y: auto;
-      padding-right: 2px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-strong) transparent;
+      padding-right: 4px;
     }
 
     .polaroid {
       background: #f8fafc;
-      border-radius: 12px;
-      padding: 0.5rem 0.5rem 0.6rem;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 5px 5px 7px;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      transition: transform 0.18s ease;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
     }
 
-    .polaroid:hover {
-      transform: translateY(-2px);
-    }
-
-    .polaroid-img-wrap {
+    .polaroid img {
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #0f172a;
-      cursor: pointer;
-    }
-
-    .polaroid-img-wrap img {
-      width: 100%;
-      height: 100%;
       object-fit: cover;
+      border-radius: 6px;
+      background: #cbd5e1;
+      cursor: zoom-in;
       display: block;
     }
 
-    .polaroid.strip-item .polaroid-img-wrap img {
+    .polaroid-strip img {
+      aspect-ratio: auto;
+      max-height: 150px;
       object-fit: contain;
-      background: #111827;
-    }
-
-    .polaroid-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: #475569;
-      font-weight: 700;
+      background: #0f172a;
     }
 
     .polaroid-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-
-    .p-btn {
-      padding: 0.42rem 0.25rem;
-      border-radius: 7px;
-      background: #e2e8f0;
-      color: #0f172a;
-      font-size: 0.72rem;
-      font-weight: 700;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      min-height: 30px;
+      gap: 4px;
+      padding: 0 2px;
     }
 
-    .p-btn:hover {
+    .polaroid-time {
+      font-size: 0.63rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    /* Light-surface icon buttons inside Polaroid cards */
+    .polaroid-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+
+    .polaroid-btn:hover:not(:disabled) {
       background: #cbd5e1;
+      color: #0f172a;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
     }
 
-    .p-btn.delete:hover {
+    .polaroid-btn.del {
       background: #fee2e2;
       color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .polaroid-btn.del:hover:not(:disabled) {
+      background: #fecaca;
+      color: #991b1b;
+      border-color: #f87171;
     }
 
     .empty-gallery {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 3rem 1.25rem;
-      color: var(--text-secondary);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.65rem;
+      padding: 24px 14px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
 
-    /* =====================================================================
-       LIGHTBOX MODAL
-       ===================================================================== */
-    .modal-backdrop {
+    /* Lightbox */
+    .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(7, 9, 13, 0.88);
-      backdrop-filter: blur(8px);
+      background: rgba(2, 6, 23, 0.9);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 1.25rem;
-      z-index: 100;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      z-index: 9000;
     }
 
-    .modal-backdrop.open {
+    .lightbox.open {
       display: flex;
     }
 
-    .modal-content {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
+    .lightbox img {
       max-width: 92vw;
-      max-height: 92vh;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      box-shadow: var(--shadow-soft);
+      max-height: 80vh;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
 
-    .modal-img-wrap {
-      max-height: 74vh;
-      overflow: auto;
-      display: flex;
-      justify-content: center;
-      border-radius: var(--radius-sm);
-      background: #07090d;
-    }
-
-    .modal-img-wrap img {
-      max-width: 100%;
-      max-height: 74vh;
-      object-fit: contain;
-      display: block;
-    }
-
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    /* =====================================================================
-       TOAST NOTIFICATION (No alert() or confirm() used)
-       ===================================================================== */
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      pointer-events: none;
-    }
-
-    .toast {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      padding: 0.68rem 1.15rem;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-soft);
-      animation: toastIn 0.25s ease;
-    }
-
-    .toast.error {
-      border-color: rgba(248, 113, 113, 0.65);
-      color: #fca5a5;
-    }
-
-    .toast.success {
-      border-color: rgba(110, 231, 183, 0.55);
-      color: var(--accent-neon);
-    }
-
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Inline confirmation modal for Clear All */
-    .confirm-box {
-      max-width: 380px;
-      text-align: center;
-      padding: 1.5rem;
-    }
-
-    .confirm-box h3 {
-      margin-bottom: 0.5rem;
-    }
-
-    .confirm-box p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 1.25rem;
-    }
-
-    .confirm-actions {
-      display: flex;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    /* =====================================================================
-       FOOTER
-       ===================================================================== */
+    /* Footer */
     .app-footer {
-      width: 100%;
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 1.25rem 1.25rem 2rem;
       text-align: center;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      border-top: 1px solid var(--border-subtle);
-      letter-spacing: 0.01em;
+      padding: 12px 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
     }
 
-    /* =====================================================================
-       RESPONSIVE BREAKPOINTS
-       ===================================================================== */
+    /* Responsive */
     @media (max-width: 980px) {
       .app-main {
         grid-template-columns: 1fr;
       }
-
       .gallery-grid {
-        max-height: none;
+        max-height: 260px;
       }
     }
 
     @media (max-width: 600px) {
       .app-header {
-        padding: 1rem 1rem 0.5rem;
+        flex-direction: column;
+        align-items: flex-start;
       }
-
-      .app-main {
-        padding: 0.5rem 1rem 1.5rem;
-        gap: 1rem;
-      }
-
-      .card {
-        padding: 1rem;
-        border-radius: var(--radius-md);
-      }
-
       .controls-row {
         flex-direction: column;
         align-items: stretch;
       }
-
-      .toggles-group {
-        width: 100%;
-      }
-
-      .toggle-btn {
-        flex: 1 1 auto;
-      }
-
       .shutter-btn {
         width: 100%;
       }
-
-      .gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      input[type="text"].room-input {
+        width: 100%;
       }
     }
   </style>
 </head>
 <body>
+  <div id="flashOverlay" class="flash-overlay"></div>
 
-  <!-- ========================== HEADER ========================== -->
   <header class="app-header">
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <img src="logo.jpeg" alt="SnapBooth Logo" />
+      <div class="brand-icon">
+        <img src="images/logo.jpg" alt="SnapBooth Logo" />
       </div>
       <div>
-        <h1>SnapBooth</h1>
-        <p>Instant Local Photobooth &bull; Saved directly to your device</p>
+        <h1>Snap<span>Booth</span></h1>
+        <p>Private Local &amp; Duo Photobooth</p>
       </div>
     </div>
-
-    <div class="storage-pill" title="Estimated browser localStorage usage">
-      <span class="storage-dot"></span>
-      <span id="storage-indicator">0 photos &bull; 0 KB used</span>
+    <div id="duoStatusPill" class="status-pill">
+      <span class="status-dot"></span>
+      <span id="duoStatusText">Solo / Offline</span>
     </div>
   </header>
 
-  <!-- ========================== MAIN ========================== -->
   <main class="app-main">
-    <!-- LEFT: Camera Studio -->
-    <section class="card" aria-label="Photobooth Camera Studio">
-      <!-- Duo Mode / Join a Friend Panel -->
-      <div class="duo-panel" id="duo-panel" aria-label="Duo Mode Peer-to-Peer Controls">
-        <div class="duo-top">
-          <div class="duo-title">
-            <span>&#128101; Duo Mode</span>
-            <span class="duo-status-badge" id="duo-status-badge">Solo / Offline</span>
+    <div class="left-col">
+      <!-- Duo Mode Card -->
+      <section class="card duo-panel">
+        <div class="card-header" style="margin-bottom: 2px;">
+          <h2 class="card-title">🤝 Duo Mode (Join a Friend)</h2>
+          <div class="segmented">
+            <button id="layoutSideBtn" class="small active" type="button">Side-by-Side</button>
+            <button id="layoutStackBtn" class="small" type="button">Stacked</button>
           </div>
-
-          <div class="duo-controls" id="duo-idle-controls">
-            <button class="toggle-btn active-neon" id="create-room-btn">Create Room</button>
-            <input type="text" class="duo-input" id="join-code-input" maxlength="6" placeholder="CODE" aria-label="Friend room code" />
-            <button class="toggle-btn" id="join-room-btn">Join Room</button>
+        </div>
+        <div class="duo-row">
+          <button id="createRoomBtn" class="primary" type="button">Create Room</button>
+          <div id="roomCodeBox" class="code-box" style="display: none;">
+            <span id="roomCodeValue" class="code-value">------</span>
+            <button id="copyCodeBtn" class="small" type="button">Copy</button>
           </div>
+          <input id="joinCodeInput" class="room-input" type="text" maxlength="6" placeholder="ROOM CODE" />
+          <button id="joinRoomBtn" type="button">Join Room</button>
+          <button id="leaveRoomBtn" class="danger" type="button" style="display: none;">Leave Room</button>
+        </div>
+        <p id="duoNote" class="duo-note">
+          100% free peer-to-peer connection via PeerJS + Google STUN. Photos are stitched and saved locally on both devices with no database.
+        </p>
+      </section>
 
-          <div class="duo-controls" id="duo-active-controls" style="display: none;">
-            <div class="room-code-box" id="room-code-box">
-              <span class="room-code-text" id="room-code-display">------</span>
-              <button class="toggle-btn" id="copy-code-btn" style="min-height: 30px; padding: 0.25rem 0.6rem; font-size: 0.74rem;">Copy</button>
+      <!-- Camera Card -->
+      <section class="card">
+        <div id="stageWrapper" class="stage-wrapper">
+          <div class="camera-stage" id="cameraStage">
+            <div id="duoGrid" class="duo-grid">
+              <div class="video-slot" id="localSlot">
+                <video id="localVideo" autoplay playsinline muted class="mirrored"></video>
+                <span class="video-label">You</span>
+              </div>
+              <div class="video-slot" id="remoteSlot" style="display: none;">
+                <video id="remoteVideo" autoplay playsinline></video>
+                <span class="video-label">Friend</span>
+              </div>
             </div>
-            <button class="toggle-btn" id="toggle-duo-layout" style="display: none;" title="Switch between Side-by-Side and Stacked">
-              &#11021; Side-by-Side
-            </button>
-            <button class="btn-danger-outline" id="leave-room-btn">Leave Room</button>
+
+            <div id="stickerLayer" class="sticker-layer"></div>
+
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <strong>Starting camera...</strong>
+              <span>Please allow webcam access when prompted.</span>
+              <button id="retryCameraBtn" class="small primary" type="button" style="display: none;">Retry Camera</button>
+            </div>
+
+            <div id="countdownOverlay" class="countdown-overlay">3</div>
           </div>
         </div>
-        <div class="duo-note" id="duo-note" style="display: none;"></div>
-      </div>
 
-      <div class="camera-stage" id="camera-stage">
-        <div class="duo-grid layout-side" id="duo-grid">
-          <div class="video-pane local-pane">
-            <video id="camera-video" class="mirrored" autoplay playsinline muted></video>
-            <span class="pane-label">You</span>
+        <!-- Primary Controls -->
+        <div class="controls-row">
+          <div class="control-group">
+            <button id="mirrorBtn" class="active" type="button">🪞 Mirror: On</button>
+            <button id="timerBtn" class="active" type="button">⏱️ 3s Timer: On</button>
+            <button id="flashBtn" class="active" type="button">⚡ Flash: On</button>
+            <button id="stripBtn" type="button">🎞️ 4-Shot Strip: Off</button>
           </div>
-          <div class="video-pane remote-pane">
-            <video id="remote-video" autoplay playsinline></video>
-            <span class="pane-label">Friend</span>
+          <button id="snapBtn" class="shutter-btn" type="button">📸 Snap Photo</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Local Gallery + Customizations -->
+    <aside class="right-col">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🖼️ Local Gallery</h2>
+            <div id="storageInfo" class="gallery-meta">0 photos • 0 KB used</div>
+          </div>
+          <div class="control-group">
+            <button id="autoSaveBtn" class="small active" type="button">Auto-Save: On</button>
+            <button id="clearGalleryBtn" class="small danger" type="button">Clear</button>
           </div>
         </div>
-        <div class="viewfinder-corners"></div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
 
-        <div class="stage-badge" id="stage-badge">
-          <span class="rec-dot"></span>
-          <span id="stage-badge-text">LIVE &bull; Single Shot</span>
+      <!-- Customizations Card -->
+      <section class="card custom-card">
+        <div class="section-label">Filters</div>
+        <div id="filtersBar" class="chip-bar"></div>
+
+        <div class="section-label">Borders / Frames (1-Pic &amp; 4-Shot Strip)</div>
+        <div id="bordersBar" class="chip-bar"></div>
+
+        <div class="section-label">Stickers &amp; Decorations (Drag on preview • Synced in Duo)</div>
+        <div id="stickersPalette" class="chip-bar"></div>
+        <div class="sticker-tools">
+          <label>
+            Size
+            <input id="stickerSizeSlider" type="range" min="0.5" max="2.5" step="0.1" value="1" />
+          </label>
+          <button id="stickerSmallerBtn" class="icon-circle" type="button" title="Smaller">−</button>
+          <button id="stickerLargerBtn" class="icon-circle" type="button" title="Larger">+</button>
+          <button id="removeStickerBtn" class="small danger" type="button" disabled>Remove</button>
+          <button id="clearStickersBtn" class="small" type="button">Clear All</button>
         </div>
-
-        <div class="strip-progress" id="strip-progress" aria-label="Photo strip progress">
-          <span class="strip-pip" data-pip="0"></span>
-          <span class="strip-pip" data-pip="1"></span>
-          <span class="strip-pip" data-pip="2"></span>
-          <span class="strip-pip" data-pip="3"></span>
-        </div>
-
-        <div class="countdown-overlay" id="countdown-overlay">
-          <span class="countdown-number" id="countdown-number">3</span>
-        </div>
-
-        <div class="flash-overlay" id="flash-overlay"></div>
-
-        <!-- Graceful Camera Error Fallback -->
-        <div class="camera-error" id="camera-error">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16.5 16.5 21 21"></path>
-            <path d="M3 3l18 18"></path>
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12"></path>
-            <circle cx="12" cy="13" r="3"></circle>
-          </svg>
-          <h3 id="camera-error-title">Camera Unavailable</h3>
-          <p id="camera-error-msg">Please allow camera access in your browser settings to start snapping photos.</p>
-          <button class="btn-primary" id="retry-camera-btn">Try Again</button>
-        </div>
-      </div>
-
-      <!-- Studio Toggles -->
-      <div class="controls-row">
-        <div class="toggles-group">
-          <button class="toggle-btn active" id="toggle-mirror" aria-pressed="true" title="Flip camera horizontally">
-            &#8646; Mirror
-          </button>
-          <button class="toggle-btn active" id="toggle-timer" aria-pressed="true" title="Toggle 3-second countdown">
-            &#9201; 3s Timer
-          </button>
-          <button class="toggle-btn" id="toggle-strip" aria-pressed="false" title="Toggle 4-shot vertical photobooth strip">
-            &#127916; 4-Shot Strip
-          </button>
-        </div>
-
-        <div class="toggles-group">
-          <button class="toggle-btn active-neon" id="toggle-autodownload" aria-pressed="true" title="Automatically download each photo to your device">
-            &#8681; Auto-Save Device
-          </button>
-        </div>
-      </div>
-
-      <!-- Shutter Button -->
-      <div class="shutter-wrapper">
-        <button class="shutter-btn" id="shutter-btn">
-          <span class="shutter-ring" aria-hidden="true"></span>
-          <span id="shutter-label">Snap Photo</span>
-        </button>
-      </div>
-
-      <!-- Live Filters -->
-      <div class="section-label">
-        <span>Filters &amp; Effects</span>
-        <span id="active-filter-name" style="color: var(--accent-neon);">Normal</span>
-      </div>
-      <div class="filters-bar" id="filters-bar" role="radiogroup" aria-label="Camera Filters">
-        <!-- Populated by JS -->
-      </div>
-    </section>
-
-    <!-- RIGHT: Local Storage Gallery -->
-    <section class="card" aria-label="Local Photo Gallery">
-      <div class="gallery-header">
-        <h2>
-          Local Gallery
-          <span class="count-badge" id="gallery-count">0</span>
-        </h2>
-        <button class="btn-danger-outline" id="clear-all-btn" disabled>Clear All</button>
-      </div>
-
-      <div class="gallery-grid" id="gallery-grid">
-        <!-- Populated from localStorage -->
-      </div>
-    </section>
+      </section>
+    </aside>
   </main>
 
-  <!-- Hidden processing canvases -->
-  <canvas id="capture-canvas" hidden></canvas>
-  <canvas id="strip-canvas" hidden></canvas>
-
-  <!-- Lightbox Modal -->
-  <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo preview">
-    <div class="modal-content">
-      <div class="modal-img-wrap">
-        <img id="lightbox-img" src="" alt="Full size captured photo" />
-      </div>
-      <div class="modal-footer">
-        <span id="lightbox-meta" style="font-size: 0.85rem; color: var(--text-secondary);"></span>
-        <div style="display: flex; gap: 0.5rem;">
-          <button class="btn-primary" id="lightbox-download">Download PNG</button>
-          <button class="toggle-btn" id="lightbox-close">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Clear All Confirmation Modal -->
-  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm clear gallery">
-    <div class="modal-content confirm-box">
-      <h3>Clear Local Gallery?</h3>
-      <p>This will remove all saved photos from your browser's local storage. Photos already downloaded to your device will remain safe.</p>
-      <div class="confirm-actions">
-        <button class="toggle-btn" id="confirm-cancel">Cancel</button>
-        <button class="btn-primary" style="background: var(--danger);" id="confirm-clear">Yes, Clear All</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notifications -->
-  <div class="toast-container" id="toast-container" aria-live="polite"></div>
-
-  <!-- ========================== FOOTER ========================== -->
   <footer class="app-footer">
     Made by Seah - Snapbooth - Local Photobooth
   </footer>
 
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightboxImg" src="" alt="Captured preview" />
+    <div class="control-group">
+      <button id="lightboxDownloadBtn" class="primary" type="button">Download PNG</button>
+      <button id="lightboxCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+
   <script>
     (() => {
-      "use strict";
-
-      /* =====================================================================
-         CONSTANTS & STATE
-         ===================================================================== */
-      const STORAGE_KEY = "snapbooth_local_gallery_v1";
-      const ROOM_PREFIX = "snapbooth-room-";
-      const PEER_CONFIG = {
-        config: {
-          iceServers: [
-            { urls: "stun:stun.l.google.com:19302" },
-            { urls: "stun:stun1.l.google.com:19302" }
-          ]
-        }
-      };
+      const STORAGE_KEY = "snapbooth_gallery_v2";
 
       const FILTERS = [
-        { id: "normal",   name: "Normal",        css: "none",                                                     swatch: "linear-gradient(135deg,#ff9a9e,#fad0c4)" },
-        { id: "bw",       name: "B&W",           css: "grayscale(100%) contrast(112%)",                           swatch: "linear-gradient(135deg,#111,#ddd)" },
-        { id: "sepia",    name: "Vintage",       css: "sepia(82%) contrast(95%) brightness(102%)",                swatch: "linear-gradient(135deg,#704214,#d2b48c)" },
-        { id: "warm",     name: "Golden Hour",   css: "sepia(28%) saturate(145%) brightness(106%) contrast(104%)", swatch: "linear-gradient(135deg,#ff7e5f,#feb47b)" },
-        { id: "cool",     name: "Cool",          css: "hue-rotate(15deg) saturate(118%) brightness(103%)",        swatch: "linear-gradient(135deg,#2193b0,#6dd5ed)" },
-        { id: "contrast", name: "High Contrast", css: "contrast(148%) saturate(120%)",                            swatch: "linear-gradient(135deg,#000,#ff5c72)" },
-        { id: "dreamy",   name: "Dreamy",        css: "blur(1.4px) brightness(108%) saturate(115%)",              swatch: "linear-gradient(135deg,#a18cd1,#fbc2eb)" }
+        { id: "normal", label: "Normal", css: "none" },
+        { id: "bw", label: "B&W", css: "grayscale(100%) contrast(110%)" },
+        { id: "vintage", label: "Vintage", css: "sepia(65%) contrast(95%) brightness(105%)" },
+        { id: "golden", label: "Golden Hour", css: "sepia(35%) saturate(135%) brightness(106%)" },
+        { id: "cool", label: "Cool", css: "hue-rotate(15deg) saturate(110%) brightness(103%)" },
+        { id: "contrast", label: "High Contrast", css: "contrast(145%) saturate(115%)" },
+        { id: "dreamy", label: "Dreamy", css: "brightness(112%) contrast(92%) saturate(115%) blur(0.6px)" }
+      ];
+
+      const BORDERS = [
+        { id: "none", label: "None", bg: null, textColor: "#94a3b8" },
+        { id: "white", label: "Classic White", bg: "#f8fafc", textColor: "#334155" },
+        { id: "dark", label: "Midnight Dark", bg: "#020617", textColor: "#cbd5e1" },
+        { id: "babyblue", label: "Baby Blue", bg: "#a8d5f2", textColor: "#0c192c" },
+        { id: "film", label: "Retro Film", bg: "#111827", textColor: "#e2e8f0" },
+        { id: "pastel", label: "Pastel Gradient", bg: "linear", textColor: "#1e293b" },
+        { id: "scrapbook", label: "Polaroid Scrapbook", bg: "#fefce8", textColor: "#334155" }
+      ];
+
+      const STICKER_PRESETS = [
+        { type: "emoji", value: "✨", label: "✨" },
+        { type: "emoji", value: "💖", label: "💖" },
+        { type: "emoji", value: "😎", label: "😎" },
+        { type: "emoji", value: "✌️", label: "✌️" },
+        { type: "emoji", value: "🎀", label: "🎀" },
+        { type: "emoji", value: "⭐", label: "⭐" },
+        { type: "emoji", value: "🧸", label: "🧸" },
+        { type: "badge", value: "SNAP!", label: "SNAP!", bg: "#a8d5f2", color: "#0c192c" },
+        { type: "badge", value: "BESTIES", label: "BESTIES", bg: "#fbcfe8", color: "#4a044e" },
+        { type: "badge", value: "VINTAGE", label: "VINTAGE", bg: "#fde68a", color: "#451a03" }
       ];
 
       const state = {
         stream: null,
+        remoteStream: null,
         mirrored: true,
-        timerEnabled: true,
+        timerOn: true,
+        flashOn: true,
         stripMode: false,
-        autoDownload: true,
-        activeFilter: FILTERS[0],
+        autoSave: true,
+        filterId: "normal",
+        borderId: "none",
+        duoLayout: "side-by-side",
         isCapturing: false,
-        photos: [],
-        lightboxPhoto: null,
-        // Duo Mode (WebRTC / PeerJS) state
+        stickers: [],
+        selectedStickerId: null,
+        gallery: [],
         peer: null,
         dataConn: null,
-        mediaCall: null,
-        remoteStream: null,
-        roomCode: "",
-        duoConnected: false,
-        duoLayout: "side" // "side" | "stacked"
+        mediaConn: null,
+        roomCode: null,
+        isHost: false
       };
 
-      /* =====================================================================
-         DOM REFERENCES
-         ===================================================================== */
-      const video = document.getElementById("camera-video");
-      const remoteVideo = document.getElementById("remote-video");
-      const duoGrid = document.getElementById("duo-grid");
-      const duoStatusBadge = document.getElementById("duo-status-badge");
-      const duoIdleControls = document.getElementById("duo-idle-controls");
-      const duoActiveControls = document.getElementById("duo-active-controls");
-      const createRoomBtn = document.getElementById("create-room-btn");
-      const joinCodeInput = document.getElementById("join-code-input");
-      const joinRoomBtn = document.getElementById("join-room-btn");
-      const roomCodeBox = document.getElementById("room-code-box");
-      const roomCodeDisplay = document.getElementById("room-code-display");
-      const copyCodeBtn = document.getElementById("copy-code-btn");
-      const toggleDuoLayout = document.getElementById("toggle-duo-layout");
-      const leaveRoomBtn = document.getElementById("leave-room-btn");
-      const duoNote = document.getElementById("duo-note");
-      const cameraError = document.getElementById("camera-error");
-      const cameraErrorTitle = document.getElementById("camera-error-title");
-      const cameraErrorMsg = document.getElementById("camera-error-msg");
-      const retryCameraBtn = document.getElementById("retry-camera-btn");
+      const $ = (id) => document.getElementById(id);
+      const localVideo = $("localVideo");
+      const remoteVideo = $("remoteVideo");
+      const remoteSlot = $("remoteSlot");
+      const duoGrid = $("duoGrid");
+      const stageWrapper = $("stageWrapper");
+      const stickerLayer = $("stickerLayer");
+      const cameraPlaceholder = $("cameraPlaceholder");
+      const retryCameraBtn = $("retryCameraBtn");
+      const countdownOverlay = $("countdownOverlay");
+      const flashOverlay = $("flashOverlay");
 
-      const stageBadgeText = document.getElementById("stage-badge-text");
-      const stripProgress = document.getElementById("strip-progress");
-      const countdownOverlay = document.getElementById("countdown-overlay");
-      const countdownNumber = document.getElementById("countdown-number");
-      const flashOverlay = document.getElementById("flash-overlay");
+      const duoStatusPill = $("duoStatusPill");
+      const duoStatusText = $("duoStatusText");
+      const duoNote = $("duoNote");
+      const createRoomBtn = $("createRoomBtn");
+      const roomCodeBox = $("roomCodeBox");
+      const roomCodeValue = $("roomCodeValue");
+      const copyCodeBtn = $("copyCodeBtn");
+      const joinCodeInput = $("joinCodeInput");
+      const joinRoomBtn = $("joinRoomBtn");
+      const leaveRoomBtn = $("leaveRoomBtn");
+      const layoutSideBtn = $("layoutSideBtn");
+      const layoutStackBtn = $("layoutStackBtn");
 
-      const toggleMirror = document.getElementById("toggle-mirror");
-      const toggleTimer = document.getElementById("toggle-timer");
-      const toggleStrip = document.getElementById("toggle-strip");
-      const toggleAutoDownload = document.getElementById("toggle-autodownload");
+      const mirrorBtn = $("mirrorBtn");
+      const timerBtn = $("timerBtn");
+      const flashBtn = $("flashBtn");
+      const stripBtn = $("stripBtn");
+      const snapBtn = $("snapBtn");
+      const autoSaveBtn = $("autoSaveBtn");
 
-      const shutterBtn = document.getElementById("shutter-btn");
-      const shutterLabel = document.getElementById("shutter-label");
+      const filtersBar = $("filtersBar");
+      const bordersBar = $("bordersBar");
+      const stickersPalette = $("stickersPalette");
+      const stickerSizeSlider = $("stickerSizeSlider");
+      const stickerSmallerBtn = $("stickerSmallerBtn");
+      const stickerLargerBtn = $("stickerLargerBtn");
+      const removeStickerBtn = $("removeStickerBtn");
+      const clearStickersBtn = $("clearStickersBtn");
 
-      const filtersBar = document.getElementById("filters-bar");
-      const activeFilterName = document.getElementById("active-filter-name");
+      const galleryGrid = $("galleryGrid");
+      const storageInfo = $("storageInfo");
+      const clearGalleryBtn = $("clearGalleryBtn");
 
-      const captureCanvas = document.getElementById("capture-canvas");
-      const stripCanvas = document.getElementById("strip-canvas");
+      const lightbox = $("lightbox");
+      const lightboxImg = $("lightboxImg");
+      const lightboxDownloadBtn = $("lightboxDownloadBtn");
+      const lightboxCloseBtn = $("lightboxCloseBtn");
 
-      const galleryGrid = document.getElementById("gallery-grid");
-      const galleryCount = document.getElementById("gallery-count");
-      const storageIndicator = document.getElementById("storage-indicator");
-      const clearAllBtn = document.getElementById("clear-all-btn");
-
-      const lightboxModal = document.getElementById("lightbox-modal");
-      const lightboxImg = document.getElementById("lightbox-img");
-      const lightboxMeta = document.getElementById("lightbox-meta");
-      const lightboxDownload = document.getElementById("lightbox-download");
-      const lightboxClose = document.getElementById("lightbox-close");
-
-      const confirmModal = document.getElementById("confirm-modal");
-      const confirmCancel = document.getElementById("confirm-cancel");
-      const confirmClear = document.getElementById("confirm-clear");
-
-      const toastContainer = document.getElementById("toast-container");
-
-      /* =====================================================================
-         WEB AUDIO API (Subtle Beep & Shutter Sound)
-         ===================================================================== */
+      let currentLightboxItem = null;
       let audioCtx = null;
 
-      function getAudioContext() {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
-        }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
-      }
-
-      function playBeep(frequency = 660, duration = 0.09) {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(frequency, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      }
-
-      function playShutterSound() {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        // Short mechanical click using filtered white noise
-        const bufferSize = ctx.sampleRate * 0.12;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 1400;
-
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.32, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        noise.start();
-      }
-
-      /* =====================================================================
-         UTILITIES
-         ===================================================================== */
-      function showToast(message, type = "default") {
-        const toast = document.createElement("div");
-        toast.className = `toast ${type}`;
-        toast.textContent = message;
-        toastContainer.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = "0";
-          toast.style.transition = "opacity 0.25s ease";
-          setTimeout(() => toast.remove(), 260);
-        }, 2800);
-      }
-
-      function sleep(ms) {
-        return new Promise((resolve) => setTimeout(resolve, ms));
-      }
-
-      function formatBytes(bytes) {
-        if (bytes < 1024) return `${bytes} B`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-      }
-
-      function formatTimestamp(iso) {
-        const d = new Date(iso);
-        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      }
-
-      function downloadDataUrl(dataUrl, filename) {
-        const link = document.createElement("a");
-        link.href = dataUrl;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      }
-
-      /* =====================================================================
-         CAMERA INITIALIZATION
-         ===================================================================== */
-      async function initCamera() {
-        cameraError.classList.remove("visible");
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showCameraError(
-            "Browser Not Supported",
-            "Your browser does not support webcam access via getUserMedia. Try Chrome, Edge, Safari, or Firefox."
-          );
-          return;
-        }
-
+      function playBeep(freq = 660, duration = 0.09, type = "sine") {
         try {
-          if (state.stream) {
-            state.stream.getTracks().forEach((t) => t.stop());
-          }
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      function playShutter() {
+        playBeep(1100, 0.05, "triangle");
+        setTimeout(() => playBeep(420, 0.08, "sine"), 45);
+      }
+
+      async function startCamera() {
+        cameraPlaceholder.style.display = "flex";
+        retryCameraBtn.style.display = "none";
+        try {
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: "user",
-              width: { ideal: 1280 },
-              height: { ideal: 960 }
-            },
+            video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
             audio: false
           });
           state.stream = stream;
-          video.srcObject = stream;
-          await video.play();
-          shutterBtn.disabled = false;
+          localVideo.srcObject = stream;
+          cameraPlaceholder.style.display = "none";
         } catch (err) {
-          shutterBtn.disabled = true;
-          if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
-            showCameraError(
-              "Camera Permission Denied",
-              "Please allow camera access in your browser address bar and click Try Again."
-            );
-          } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
-            showCameraError(
-              "No Camera Found",
-              "We couldn't detect a webcam on this device. Connect a camera and try again."
-            );
+          cameraPlaceholder.querySelector("strong").textContent = "Camera unavailable";
+          cameraPlaceholder.querySelector("span").textContent =
+            "Allow webcam permission in your browser settings and retry.";
+          retryCameraBtn.style.display = "inline-flex";
+        }
+      }
+
+      function setStatus(kind, text, note) {
+        duoStatusPill.className = "status-pill" + (kind ? " " + kind : "");
+        duoStatusText.textContent = text;
+        if (note) duoNote.textContent = note;
+      }
+
+      function getCurrentFilterCSS() {
+        const f = FILTERS.find((x) => x.id === state.filterId);
+        return f ? f.css : "none";
+      }
+
+      function applyFilterToVideos() {
+        const css = getCurrentFilterCSS();
+        localVideo.style.filter = css;
+        remoteVideo.style.filter = css;
+        filtersBar.querySelectorAll("button").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.id === state.filterId);
+        });
+      }
+
+      function applyBorderToStage() {
+        stageWrapper.className = "stage-wrapper" + (state.borderId !== "none" ? " border-" + state.borderId : "");
+        bordersBar.querySelectorAll("button").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.id === state.borderId);
+        });
+      }
+
+      function applyDuoLayout() {
+        const isDuo = Boolean(state.remoteStream);
+        remoteSlot.style.display = isDuo ? "block" : "none";
+        duoGrid.classList.remove("side-by-side", "stacked");
+        if (isDuo) {
+          duoGrid.classList.add(state.duoLayout);
+        }
+        layoutSideBtn.classList.toggle("active", state.duoLayout === "side-by-side");
+        layoutStackBtn.classList.toggle("active", state.duoLayout === "stacked");
+      }
+
+      function setFlash(active) {
+        if (!state.flashOn) return;
+        flashOverlay.classList.toggle("flash", active);
+      }
+
+      function uid() {
+        return Math.random().toString(36).slice(2, 9);
+      }
+
+      function addSticker(preset) {
+        const item = {
+          id: uid(),
+          type: preset.type,
+          value: preset.value,
+          bg: preset.bg || "#a8d5f2",
+          color: preset.color || "#0c192c",
+          x: 0.5,
+          y: 0.5,
+          scale: 1
+        };
+        state.stickers.push(item);
+        state.selectedStickerId = item.id;
+        renderStickers();
+        sendSync({ type: "stickers", stickers: state.stickers });
+      }
+
+      function renderStickers() {
+        stickerLayer.innerHTML = "";
+        state.stickers.forEach((s) => {
+          const el = document.createElement("div");
+          el.className = "sticker-item" + (s.id === state.selectedStickerId ? " selected" : "");
+          el.style.left = s.x * 100 + "%";
+          el.style.top = s.y * 100 + "%";
+          if (s.type === "emoji") {
+            el.textContent = s.value;
+            el.style.fontSize = Math.round(38 * s.scale) + "px";
           } else {
-            showCameraError(
-              "Unable to Start Camera",
-              err.message || "An unexpected error occurred while accessing your camera."
-            );
+            const badge = document.createElement("span");
+            badge.className = "sticker-badge";
+            badge.textContent = s.value;
+            badge.style.background = s.bg;
+            badge.style.color = s.color;
+            badge.style.fontSize = Math.round(16 * s.scale) + "px";
+            el.appendChild(badge);
           }
-        }
-      }
 
-      function showCameraError(title, msg) {
-        cameraErrorTitle.textContent = title;
-        cameraErrorMsg.textContent = msg;
-        cameraError.classList.add("visible");
-      }
+          el.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            state.selectedStickerId = s.id;
+            updateStickerControls();
+            stickerLayer.querySelectorAll(".sticker-item").forEach((n) => n.classList.remove("selected"));
+            el.classList.add("selected");
 
-      /* =====================================================================
-         FILTERS UI
-         ===================================================================== */
-      function renderFilters() {
-        filtersBar.innerHTML = "";
-        FILTERS.forEach((filter) => {
-          const btn = document.createElement("button");
-          btn.className = `filter-chip ${filter.id === state.activeFilter.id ? "active" : ""}`;
-          btn.setAttribute("role", "radio");
-          btn.setAttribute("aria-checked", filter.id === state.activeFilter.id ? "true" : "false");
-          btn.innerHTML = `
-            <span class="filter-swatch" style="background: ${filter.swatch};"></span>
-            <span>${filter.name}</span>
-          `;
-          btn.addEventListener("click", () => {
-            applyFilter(filter, true);
+            const rect = stickerLayer.getBoundingClientRect();
+            const onMove = (ev) => {
+              const nx = Math.min(0.96, Math.max(0.04, (ev.clientX - rect.left) / rect.width));
+              const ny = Math.min(0.96, Math.max(0.04, (ev.clientY - rect.top) / rect.height));
+              s.x = nx;
+              s.y = ny;
+              el.style.left = nx * 100 + "%";
+              el.style.top = ny * 100 + "%";
+            };
+            const onUp = () => {
+              window.removeEventListener("pointermove", onMove);
+              window.removeEventListener("pointerup", onUp);
+              sendSync({ type: "stickers", stickers: state.stickers });
+            };
+            window.addEventListener("pointermove", onMove);
+            window.addEventListener("pointerup", onUp);
           });
-          filtersBar.appendChild(btn);
+
+          stickerLayer.appendChild(el);
         });
+        updateStickerControls();
       }
 
-      function applyFilter(filter, broadcast = false) {
-        state.activeFilter = filter;
-        video.style.filter = filter.css;
-        remoteVideo.style.filter = filter.css;
-        activeFilterName.textContent = filter.name;
-        renderFilters();
-        if (broadcast && state.duoConnected && state.dataConn && state.dataConn.open) {
-          state.dataConn.send({ type: "filter", filterId: filter.id });
+      function updateStickerControls() {
+        const sel = state.stickers.find((s) => s.id === state.selectedStickerId);
+        removeStickerBtn.disabled = !sel;
+        if (sel) {
+          stickerSizeSlider.value = String(sel.scale);
         }
       }
 
-      /* =====================================================================
-         DUO MODE (PeerJS WebRTC — 100% Free, Zero Database)
-         ===================================================================== */
-      function generateRoomCode() {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let code = "";
-        for (let i = 0; i < 6; i++) {
-          code += chars[Math.floor(Math.random() * chars.length)];
-        }
-        return code;
+      function setSelectedStickerScale(newScale) {
+        const sel = state.stickers.find((s) => s.id === state.selectedStickerId);
+        if (!sel) return;
+        sel.scale = Math.min(2.5, Math.max(0.5, Number(newScale.toFixed(1))));
+        renderStickers();
+        sendSync({ type: "stickers", stickers: state.stickers });
       }
 
-      function setDuoStatus(label, variant = "", note = "") {
-        duoStatusBadge.textContent = label;
-        duoStatusBadge.className = `duo-status-badge ${variant}`.trim();
-        if (note) {
-          duoNote.textContent = note;
-          duoNote.style.display = "block";
+      FILTERS.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "small" + (f.id === state.filterId ? " active" : "");
+        b.dataset.id = f.id;
+        b.textContent = f.label;
+        b.addEventListener("click", () => {
+          state.filterId = f.id;
+          applyFilterToVideos();
+          sendSync({ type: "filter", filterId: state.filterId });
+        });
+        filtersBar.appendChild(b);
+      });
+
+      BORDERS.forEach((br) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "small" + (br.id === state.borderId ? " active" : "");
+        b.dataset.id = br.id;
+        b.textContent = br.label;
+        b.addEventListener("click", () => {
+          state.borderId = br.id;
+          applyBorderToStage();
+          sendSync({ type: "border", borderId: state.borderId });
+        });
+        bordersBar.appendChild(b);
+      });
+
+      STICKER_PRESETS.forEach((st) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "small";
+        b.textContent = st.label;
+        b.addEventListener("click", () => addSticker(st));
+        stickersPalette.appendChild(b);
+      });
+
+      function drawVideoCover(ctx, video, dx, dy, dw, dh, mirrored) {
+        if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+          ctx.fillStyle = "#090e1a";
+          ctx.fillRect(dx, dy, dw, dh);
+          return;
+        }
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const targetRatio = dw / dh;
+        const videoRatio = vw / vh;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (videoRatio > targetRatio) {
+          sw = vh * targetRatio;
+          sx = (vw - sw) / 2;
         } else {
-          duoNote.style.display = "none";
+          sh = vw / targetRatio;
+          sy = (vh - sh) / 2;
         }
-      }
-
-      function updateStageBadge() {
-        const mode = state.stripMode ? "4-Shot Strip" : "Single Shot";
-        stageBadgeText.textContent = state.duoConnected ? `DUO LIVE \u2022 ${mode}` : `LIVE \u2022 ${mode}`;
-      }
-
-      function enterActiveRoomUI(code, showCodeBox = true) {
-        state.roomCode = code;
-        duoIdleControls.style.display = "none";
-        duoActiveControls.style.display = "flex";
-        roomCodeDisplay.textContent = code;
-        roomCodeBox.style.display = showCodeBox ? "inline-flex" : "none";
-      }
-
-      function setDuoLayout(layout, broadcast = false) {
-        state.duoLayout = layout;
-        duoGrid.classList.toggle("layout-side", layout === "side");
-        duoGrid.classList.toggle("layout-stacked", layout === "stacked");
-        toggleDuoLayout.textContent = layout === "side" ? "\u2B0D Side-by-Side" : "\u2B0C Stacked";
-        if (broadcast && state.duoConnected && state.dataConn && state.dataConn.open) {
-          state.dataConn.send({ type: "layout", layout });
+        ctx.save();
+        if (mirrored) {
+          ctx.translate(dx + dw, dy);
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
+        } else {
+          ctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
         }
+        ctx.restore();
       }
 
-      function handleIncomingData(data) {
-        if (!data || typeof data !== "object") return;
-        if (data.type === "snap") {
-          // Friend pressed shutter — run synchronized capture locally without re-broadcasting
-          if (typeof data.stripMode === "boolean" && data.stripMode !== state.stripMode) {
-            state.stripMode = data.stripMode;
-            toggleStrip.classList.toggle("active", state.stripMode);
-            toggleStrip.setAttribute("aria-pressed", String(state.stripMode));
-            shutterLabel.textContent = state.stripMode ? "Snap 4-Shot Strip" : "Snap Photo";
-            updateStageBadge();
+      function drawStickersOnCanvas(ctx, x, y, w, h) {
+        state.stickers.forEach((s) => {
+          const cx = x + s.x * w;
+          const cy = y + s.y * h;
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (s.type === "emoji") {
+            const px = Math.round((w / 14) * s.scale);
+            ctx.font = `${px}px sans-serif`;
+            ctx.fillText(s.value, cx, cy);
+          } else {
+            const px = Math.round((w / 32) * s.scale);
+            ctx.font = `900 ${px}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            const metrics = ctx.measureText(s.value);
+            const padX = px * 0.65;
+            const padY = px * 0.35;
+            const bw = metrics.width + padX * 2;
+            const bh = px + padY * 2;
+            ctx.fillStyle = s.bg;
+            ctx.beginPath();
+            ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2);
+            ctx.fill();
+            ctx.fillStyle = s.color;
+            ctx.fillText(s.value, cx, cy + 1);
           }
-          if (typeof data.timerEnabled === "boolean") {
-            state.timerEnabled = data.timerEnabled;
-            toggleTimer.classList.toggle("active", state.timerEnabled);
-            toggleTimer.setAttribute("aria-pressed", String(state.timerEnabled));
-          }
-          executeCapture(false);
-        } else if (data.type === "filter") {
-          const found = FILTERS.find((f) => f.id === data.filterId);
-          if (found) applyFilter(found, false);
-        } else if (data.type === "layout") {
-          if (data.layout === "side" || data.layout === "stacked") {
-            setDuoLayout(data.layout, false);
-          }
-        }
-      }
-
-      function bindDataConnection(conn) {
-        state.dataConn = conn;
-        conn.on("open", () => {
-          state.duoConnected = true;
-          duoGrid.classList.add("connected");
-          toggleDuoLayout.style.display = "inline-flex";
-          setDuoStatus("Connected with Friend", "connected", "Synced snapping enabled! When either person presses Snap, both devices capture and save the combined photo locally.");
-          updateStageBadge();
-          showToast("Connected with friend!", "success");
-        });
-        conn.on("data", handleIncomingData);
-        conn.on("close", () => {
-          if (state.duoConnected) {
-            showToast("Friend disconnected.");
-            leaveRoom(false);
-          }
-        });
-        conn.on("error", () => {
-          setDuoStatus("Connection Error", "error", "Could not maintain connection. Strict corporate/school Wi-Fi or mobile networks (NAT) may block direct peer-to-peer WebRTC without a TURN relay.");
+          ctx.restore();
         });
       }
 
-      function bindMediaCall(call) {
-        state.mediaCall = call;
-        call.on("stream", (remoteStream) => {
-          state.remoteStream = remoteStream;
-          remoteVideo.srcObject = remoteStream;
-          remoteVideo.play().catch(() => {});
-        });
-        call.on("close", () => {
-          remoteVideo.srcObject = null;
-          state.remoteStream = null;
-        });
-      }
+      function captureFrameToCanvas() {
+        const w = 960;
+        const h = 720;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.filter = getCurrentFilterCSS();
 
-      function createRoom() {
-        if (typeof Peer === "undefined") {
-          setDuoStatus("PeerJS Unavailable", "error", "Could not load PeerJS from CDN. Check your internet connection.");
-          return;
-        }
-        if (!state.stream) {
-          showToast("Allow camera access before creating a room.", "error");
-          return;
-        }
-        leaveRoom(false);
-        const code = generateRoomCode();
-        const peerId = ROOM_PREFIX + code;
-        enterActiveRoomUI(code, true);
-        setDuoStatus("Waiting for friend...", "waiting", "Share this 6-character code with your friend so they can join your booth.");
-
-        const peer = new Peer(peerId, PEER_CONFIG);
-        state.peer = peer;
-
-        peer.on("error", (err) => {
-          console.error("PeerJS host error:", err);
-          if (err.type === "unavailable-id") {
-            createRoom();
-            return;
+        if (state.remoteStream) {
+          if (state.duoLayout === "side-by-side") {
+            drawVideoCover(ctx, localVideo, 0, 0, w / 2, h, state.mirrored);
+            drawVideoCover(ctx, remoteVideo, w / 2, 0, w / 2, h, false);
+          } else {
+            drawVideoCover(ctx, localVideo, 0, 0, w, h / 2, state.mirrored);
+            drawVideoCover(ctx, remoteVideo, 0, h / 2, w, h / 2, false);
           }
-          setDuoStatus("Connection Error", "error", `WebRTC error (${err.type || "unknown"}). Strict Wi-Fi/NAT firewalls may block free P2P connections.`);
-        });
+        } else {
+          drawVideoCover(ctx, localVideo, 0, 0, w, h, state.mirrored);
+        }
 
-        peer.on("connection", (conn) => {
-          bindDataConnection(conn);
-        });
-
-        peer.on("call", (call) => {
-          call.answer(state.stream);
-          bindMediaCall(call);
-        });
+        ctx.filter = "none";
+        drawStickersOnCanvas(ctx, 0, 0, w, h);
+        return c;
       }
 
-      function joinRoom() {
-        if (typeof Peer === "undefined") {
-          setDuoStatus("PeerJS Unavailable", "error", "Could not load PeerJS from CDN. Check your internet connection.");
-          return;
+      function wrapWithBorder(frames, isStrip) {
+        const borderId = state.borderId;
+        const b = BORDERS.find((x) => x.id === borderId) || BORDERS[0];
+        const pad = borderId === "none" ? (isStrip ? 16 : 0) : 34;
+        const bottomPad = borderId === "none" ? (isStrip ? 36 : 0) : 74;
+        const gap = isStrip ? 20 : 0;
+
+        const frameW = frames[0].width;
+        const frameH = frames[0].height;
+        const totalW = frameW + pad * 2 + (borderId === "film" ? 36 : 0);
+        const totalH = frameH * frames.length + gap * (frames.length - 1) + pad + bottomPad;
+
+        const out = document.createElement("canvas");
+        out.width = totalW;
+        out.height = totalH;
+        const ctx = out.getContext("2d");
+
+        if (borderId === "pastel") {
+          const g = ctx.createLinearGradient(0, 0, totalW, totalH);
+          g.addColorStop(0, "#bfdbfe");
+          g.addColorStop(0.5, "#ddd6fe");
+          g.addColorStop(1, "#fbcfe8");
+          ctx.fillStyle = g;
+        } else if (b.bg) {
+          ctx.fillStyle = b.bg;
+        } else {
+          ctx.fillStyle = "#0f172a";
         }
-        if (!state.stream) {
-          showToast("Allow camera access before joining a room.", "error");
-          return;
-        }
-        const code = joinCodeInput.value.trim().toUpperCase();
-        if (code.length !== 6) {
-          showToast("Please enter a valid 6-character room code.", "error");
-          joinCodeInput.focus();
-          return;
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        const offsetX = pad + (borderId === "film" ? 18 : 0);
+        if (borderId === "film") {
+          ctx.fillStyle = "#334155";
+          for (let y = 20; y < totalH - 20; y += 36) {
+            ctx.fillRect(10, y, 14, 20);
+            ctx.fillRect(totalW - 24, y, 14, 20);
+          }
         }
 
-        leaveRoom(false);
-        const targetPeerId = ROOM_PREFIX + code;
-        enterActiveRoomUI(code, false);
-        setDuoStatus("Connecting...", "waiting", `Dialing room ${code}...`);
-
-        const peer = new Peer(PEER_CONFIG);
-        state.peer = peer;
-
-        peer.on("open", () => {
-          const conn = peer.connect(targetPeerId, { reliable: true });
-          bindDataConnection(conn);
-          const call = peer.call(targetPeerId, state.stream);
-          bindMediaCall(call);
+        frames.forEach((f, idx) => {
+          const y = pad + idx * (frameH + gap);
+          ctx.drawImage(f, offsetX, y);
         });
 
-        peer.on("error", (err) => {
-          console.error("PeerJS join error:", err);
-          setDuoStatus(
-            "Connection Error",
-            "error",
-            err.type === "peer-unavailable"
-              ? `Room ${code} was not found. Double-check the code and make sure your friend clicked Create Room.`
-              : `Connection failed (${err.type || "network"}). Strict Wi-Fi/NAT firewalls may block direct P2P WebRTC.`
+        if (bottomPad >= 36) {
+          ctx.fillStyle = b.textColor;
+          ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText(
+            "SnapBooth • " + new Date().toLocaleDateString(),
+            totalW / 2,
+            totalH - Math.max(20, bottomPad / 2 - 4)
           );
-        });
+        }
+
+        return out;
       }
 
-      function leaveRoom(showMessage = true) {
-        if (state.dataConn) {
-          try { state.dataConn.close(); } catch (_) {}
-          state.dataConn = null;
-        }
-        if (state.mediaCall) {
-          try { state.mediaCall.close(); } catch (_) {}
-          state.mediaCall = null;
-        }
-        if (state.peer) {
-          try { state.peer.destroy(); } catch (_) {}
-          state.peer = null;
-        }
-        state.remoteStream = null;
-        state.duoConnected = false;
-        state.roomCode = "";
-        remoteVideo.srcObject = null;
-        duoGrid.classList.remove("connected");
-        duoActiveControls.style.display = "none";
-        duoIdleControls.style.display = "flex";
-        toggleDuoLayout.style.display = "none";
-        setDuoStatus("Solo / Offline", "", "");
-        updateStageBadge();
-        if (showMessage) showToast("Returned to Solo Mode.");
-      }
-
-      /* =====================================================================
-         CAPTURE LOGIC (Single Shot & 4-Shot Vertical Strip)
-         ===================================================================== */
-      function triggerFlash() {
-        flashOverlay.classList.remove("flash");
-        void flashOverlay.offsetWidth; // force reflow
-        flashOverlay.classList.add("flash");
-      }
-
-      async function runCountdown(seconds = 3) {
+      async function runCountdown(seconds) {
         countdownOverlay.classList.add("visible");
-        for (let i = seconds; i >= 1; i--) {
-          countdownNumber.textContent = String(i);
-          countdownNumber.style.animation = "none";
-          void countdownNumber.offsetWidth;
-          countdownNumber.style.animation = "popCount 0.85s ease forwards";
-          playBeep(i === 1 ? 880 : 580, 0.09);
-          await sleep(920);
+        for (let i = seconds; i > 0; i--) {
+          countdownOverlay.textContent = String(i);
+          playBeep(660, 0.08);
+          await new Promise((r) => setTimeout(r, 900));
         }
         countdownOverlay.classList.remove("visible");
       }
 
-      function captureFrameToCanvas(targetWidth = 960) {
-        const vw = video.videoWidth || 640;
-        const vh = video.videoHeight || 480;
-        const ratio = vh / vw;
-        const ctx = captureCanvas.getContext("2d");
-
-        // Helper to draw a video cover-cropped into a destination rectangle
-        const drawVideoCover = (vidEl, dx, dy, dw, dh, mirror) => {
-          const sw = vidEl.videoWidth || 640;
-          const sh = vidEl.videoHeight || 480;
-          const srcRatio = sw / sh;
-          const dstRatio = dw / dh;
-          let sx = 0, sy = 0, cropW = sw, cropH = sh;
-          if (srcRatio > dstRatio) {
-            cropW = sh * dstRatio;
-            sx = (sw - cropW) / 2;
-          } else {
-            cropH = sw / dstRatio;
-            sy = (sh - cropH) / 2;
-          }
-          ctx.save();
-          ctx.filter = state.activeFilter.css;
-          if (mirror) {
-            ctx.translate(dx + dw, dy);
-            ctx.scale(-1, 1);
-            ctx.drawImage(vidEl, sx, sy, cropW, cropH, 0, 0, dw, dh);
-          } else {
-            ctx.drawImage(vidEl, sx, sy, cropW, cropH, dx, dy, dw, dh);
-          }
-          ctx.restore();
-        };
-
-        if (state.duoConnected && state.remoteStream && remoteVideo.readyState >= 2) {
-          const gap = 8;
-          if (state.duoLayout === "side") {
-            const halfW = Math.round(targetWidth / 2);
-            const h = Math.round(halfW * ratio);
-            captureCanvas.width = halfW * 2 + gap;
-            captureCanvas.height = h;
-            ctx.fillStyle = "#0d0e12";
-            ctx.fillRect(0, 0, captureCanvas.width, captureCanvas.height);
-            drawVideoCover(video, 0, 0, halfW, h, state.mirrored);
-            drawVideoCover(remoteVideo, halfW + gap, 0, halfW, h, false);
-          } else {
-            const w = Math.min(vw, targetWidth);
-            const halfH = Math.round(w * ratio * 0.65);
-            captureCanvas.width = w;
-            captureCanvas.height = halfH * 2 + gap;
-            ctx.fillStyle = "#0d0e12";
-            ctx.fillRect(0, 0, captureCanvas.width, captureCanvas.height);
-            drawVideoCover(video, 0, 0, w, halfH, state.mirrored);
-            drawVideoCover(remoteVideo, 0, halfH + gap, w, halfH, false);
-          }
-          return captureCanvas.toDataURL("image/png");
+      async function performCapture(fromRemote = false) {
+        if (state.isCapturing) return;
+        if (!state.stream) {
+          alert("Camera is not ready yet.");
+          return;
         }
+        state.isCapturing = true;
+        snapBtn.disabled = true;
 
-        const width = Math.min(vw, targetWidth);
-        const height = Math.round(width * ratio);
-        captureCanvas.width = width;
-        captureCanvas.height = height;
-        drawVideoCover(video, 0, 0, width, height, state.mirrored);
-        return captureCanvas.toDataURL("image/png");
-      }
-
-      function buildPhotoStrip(frameDataUrls) {
-        return new Promise((resolve) => {
-          const images = [];
-          let loaded = 0;
-
-          frameDataUrls.forEach((src, index) => {
-            const img = new Image();
-            img.onload = () => {
-              images[index] = img;
-              loaded++;
-              if (loaded === frameDataUrls.length) {
-                const frameW = 540;
-                const frameH = Math.round(frameW * (img.height / img.width));
-                const padding = 24;
-                const gap = 16;
-                const footerH = 74;
-
-                stripCanvas.width = frameW + padding * 2;
-                stripCanvas.height = padding + frameH * 4 + gap * 3 + footerH;
-
-                const ctx = stripCanvas.getContext("2d");
-                // Dark studio film strip background
-                ctx.fillStyle = "#f8f9fa";
-                ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
-
-                images.forEach((frameImg, i) => {
-                  const y = padding + i * (frameH + gap);
-                  ctx.drawImage(frameImg, padding, y, frameW, frameH);
-                });
-
-                // Strip footer branding & timestamp
-                ctx.fillStyle = "#171921";
-                ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText("SNAPBOOTH", stripCanvas.width / 2, stripCanvas.height - 38);
-
-                ctx.fillStyle = "#6c7585";
-                ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-                const dateStr = new Date().toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
-                ctx.fillText(`${dateStr}  •  ${state.activeFilter.name}`, stripCanvas.width / 2, stripCanvas.height - 16);
-
-                // JPEG keeps localStorage happy while exporting cleanly as PNG if desired
-                resolve(stripCanvas.toDataURL("image/png"));
-              }
-            };
-            img.src = src;
-          });
-        });
-      }
-
-      async function compressForStorage(dataUrl, maxWidth = 720, quality = 0.82) {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = dataUrl;
-        });
-      }
-
-      function updateStripPips(activeIndex, completedCount) {
-        const pips = stripProgress.querySelectorAll(".strip-pip");
-        pips.forEach((pip, idx) => {
-          pip.classList.remove("active", "done");
-          if (idx < completedCount) pip.classList.add("done");
-          else if (idx === activeIndex) pip.classList.add("active");
-        });
-      }
-
-      async function handleShutter() {
-        if (state.isCapturing || !state.stream) return;
-        if (state.duoConnected && state.dataConn && state.dataConn.open) {
-          state.dataConn.send({
+        if (!fromRemote && state.dataConn && state.dataConn.open) {
+          sendSync({
             type: "snap",
             stripMode: state.stripMode,
-            timerEnabled: state.timerEnabled
+            timerOn: state.timerOn
           });
         }
-        await executeCapture(true);
-      }
 
-      async function executeCapture() {
-        if (state.isCapturing || !state.stream) return;
-        state.isCapturing = true;
-        shutterBtn.disabled = true;
-
-        try {
-          if (state.stripMode) {
-            stripProgress.classList.add("visible");
-            const frames = [];
-
-            for (let i = 0; i < 4; i++) {
-              updateStripPips(i, i);
-              shutterLabel.textContent = `Shot ${i + 1} of 4...`;
-              await runCountdown(3);
-              playShutterSound();
-              triggerFlash();
-              frames.push(captureFrameToCanvas(640));
-              updateStripPips(-1, i + 1);
-              if (i < 3) await sleep(350);
-            }
-
-            shutterLabel.textContent = "Developing Strip...";
-            const stripPng = await buildPhotoStrip(frames);
-            await saveAndHandlePhoto(stripPng, "strip");
-            stripProgress.classList.remove("visible");
-          } else {
-            if (state.timerEnabled) {
-              await runCountdown(3);
-            }
-            playShutterSound();
-            triggerFlash();
-            const photoPng = captureFrameToCanvas(960);
-            await saveAndHandlePhoto(photoPng, "single");
+        const frames = [];
+        const shots = state.stripMode ? 4 : 1;
+        for (let i = 0; i < shots; i++) {
+          if (state.timerOn) {
+            await runCountdown(i === 0 ? 3 : 2);
           }
-        } catch (err) {
-          showToast("Failed to capture photo. Please try again.", "error");
-          console.error(err);
-        } finally {
-          state.isCapturing = false;
-          shutterBtn.disabled = false;
-          shutterLabel.textContent = state.stripMode ? "Snap 4-Shot Strip" : "Snap Photo";
-        }
-      }
-
-      async function saveAndHandlePhoto(fullPngDataUrl, type) {
-        const id = `sb_${Date.now()}`;
-        const timestamp = new Date().toISOString();
-        const filename = `snapbooth_${type}_${Date.now()}.png`;
-
-        // 1. Trigger direct device download if Auto-Save is enabled
-        if (state.autoDownload) {
-          downloadDataUrl(fullPngDataUrl, filename);
+          if (state.flashOn) {
+            setFlash(true);
+            await new Promise((r) => setTimeout(r, 350));
+          }
+          playShutter();
+          frames.push(captureFrameToCanvas());
+          if (state.flashOn) {
+            await new Promise((r) => setTimeout(r, 120));
+            setFlash(false);
+          }
         }
 
-        // 2. Store a lightweight JPEG copy in localStorage so many photos fit easily
-        const storedDataUrl = await compressForStorage(fullPngDataUrl, type === "strip" ? 560 : 720, 0.82);
-
-        const photoEntry = {
-          id,
-          type,
-          filter: state.activeFilter.name,
-          timestamp,
-          filename,
-          dataUrl: storedDataUrl
+        const finalCanvas = wrapWithBorder(frames, state.stripMode);
+        const dataUrl = finalCanvas.toDataURL("image/png");
+        const item = {
+          id: uid(),
+          dataUrl,
+          isStrip: state.stripMode,
+          timestamp: Date.now()
         };
 
-        state.photos.unshift(photoEntry);
-        const saved = persistGallery();
-
-        if (saved) {
-          showToast(
-            state.autoDownload
-              ? "Saved to device & Local Gallery!"
-              : "Saved to Local Gallery!",
-            "success"
-          );
-        } else {
-          // Remove from in-memory list if storage rejected it
-          state.photos.shift();
-          showToast(
-            "Local Gallery is full! Delete older photos or use Auto-Save.",
-            "error"
-          );
+        saveToGallery(item);
+        if (state.autoSave) {
+          downloadDataUrl(dataUrl, `snapbooth-${item.timestamp}.png`);
         }
-        renderGallery();
+
+        state.isCapturing = false;
+        snapBtn.disabled = false;
       }
 
-      /* =====================================================================
-         LOCAL STORAGE & GALLERY
-         ===================================================================== */
+      function downloadDataUrl(url, filename) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
       function loadGallery() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            state.photos = [];
-            return;
-          }
-          const parsed = JSON.parse(raw);
-          state.photos = Array.isArray(parsed) ? parsed : [];
-        } catch (err) {
-          console.warn("Could not read localStorage:", err);
-          state.photos = [];
+          state.gallery = raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          state.gallery = [];
         }
+        renderGallery();
       }
 
       function persistGallery() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.photos));
-          return true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.gallery));
         } catch (err) {
-          if (err && (err.name === "QuotaExceededError" || err.code === 22)) {
-            return false;
-          }
-          console.error("Failed to save gallery:", err);
-          return false;
+          alert("Local storage is full. Please delete older photos or download them.");
         }
       }
 
-      function updateStorageIndicator() {
-        const count = state.photos.length;
-        const raw = localStorage.getItem(STORAGE_KEY) || "";
-        const bytes = new Blob([raw]).size;
-        galleryCount.textContent = String(count);
-        storageIndicator.textContent = `${count} photo${count === 1 ? "" : "s"} \u2022 ${formatBytes(bytes)} used`;
-        clearAllBtn.disabled = count === 0;
+      function saveToGallery(item) {
+        state.gallery.unshift(item);
+        persistGallery();
+        renderGallery();
       }
 
       function renderGallery() {
-        updateStorageIndicator();
         galleryGrid.innerHTML = "";
+        const bytes = new Blob([JSON.stringify(state.gallery)]).size;
+        const kb = Math.round(bytes / 1024);
+        storageInfo.textContent = `${state.gallery.length} photo${state.gallery.length === 1 ? "" : "s"} • ${kb} KB used`;
 
-        if (state.photos.length === 0) {
-          galleryGrid.innerHTML = `
-            <div class="empty-gallery">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                <polyline points="21 15 16 10 5 21"></polyline>
-              </svg>
-              <strong style="color: var(--text-primary); font-size: 0.95rem;">No photos yet</strong>
-              <span style="font-size: 0.82rem;">Press Snap Photo to save shots locally on your device.</span>
-            </div>
-          `;
+        if (state.gallery.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-gallery";
+          empty.textContent = "Your snapped photos will appear here and stay saved on this device.";
+          galleryGrid.appendChild(empty);
           return;
         }
 
-        state.photos.forEach((photo) => {
-          const card = document.createElement("article");
-          card.className = `polaroid ${photo.type === "strip" ? "strip-item" : ""}`;
+        state.gallery.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "polaroid" + (item.isStrip ? " polaroid-strip" : "");
 
-          card.innerHTML = `
-            <div class="polaroid-img-wrap" title="Click to view full size">
-              <img src="${photo.dataUrl}" alt="Captured photobooth shot" loading="lazy" />
-            </div>
-            <div class="polaroid-meta">
-              <span>${photo.type === "strip" ? "4-Strip" : photo.filter}</span>
-              <span>${formatTimestamp(photo.timestamp)}</span>
-            </div>
-            <div class="polaroid-actions">
-              <button class="p-btn view-btn" title="View full size">View</button>
-              <button class="p-btn dl-btn" title="Download to device">Save</button>
-              <button class="p-btn delete del-btn" title="Delete from local storage">Del</button>
-            </div>
-          `;
-
-          const openView = () => openLightbox(photo);
-          card.querySelector(".polaroid-img-wrap").addEventListener("click", openView);
-          card.querySelector(".view-btn").addEventListener("click", openView);
-
-          card.querySelector(".dl-btn").addEventListener("click", () => {
-            downloadDataUrl(photo.dataUrl, photo.filename || `snapbooth_${photo.id}.png`);
-            showToast("Photo downloaded to device!", "success");
+          const img = document.createElement("img");
+          img.src = item.dataUrl;
+          img.alt = "SnapBooth photo";
+          img.addEventListener("click", () => {
+            currentLightboxItem = item;
+            lightboxImg.src = item.dataUrl;
+            lightbox.classList.add("open");
           });
 
-          card.querySelector(".del-btn").addEventListener("click", () => {
-            state.photos = state.photos.filter((p) => p.id !== photo.id);
+          const actions = document.createElement("div");
+          actions.className = "polaroid-actions";
+
+          const time = document.createElement("span");
+          time.className = "polaroid-time";
+          time.textContent = new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "4px";
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "polaroid-btn";
+          dlBtn.textContent = "↓";
+          dlBtn.title = "Download PNG";
+          dlBtn.addEventListener("click", () => downloadDataUrl(item.dataUrl, `snapbooth-${item.timestamp}.png`));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "polaroid-btn del";
+          delBtn.textContent = "✕";
+          delBtn.title = "Delete";
+          delBtn.addEventListener("click", () => {
+            state.gallery = state.gallery.filter((x) => x.id !== item.id);
             persistGallery();
             renderGallery();
-            showToast("Removed from Local Gallery.");
           });
 
+          btns.appendChild(dlBtn);
+          btns.appendChild(delBtn);
+          actions.appendChild(time);
+          actions.appendChild(btns);
+          card.appendChild(img);
+          card.appendChild(actions);
           galleryGrid.appendChild(card);
         });
       }
 
-      /* =====================================================================
-         MODALS
-         ===================================================================== */
-      function openLightbox(photo) {
-        state.lightboxPhoto = photo;
-        lightboxImg.src = photo.dataUrl;
-        lightboxMeta.textContent = `${photo.type === "strip" ? "4-Shot Strip" : "Single Shot"} \u2022 ${photo.filter} \u2022 ${formatTimestamp(photo.timestamp)}`;
-        lightboxModal.classList.add("open");
+      function randomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
       }
 
-      function closeLightbox() {
-        lightboxModal.classList.remove("open");
-        state.lightboxPhoto = null;
-      }
-
-      lightboxClose.addEventListener("click", closeLightbox);
-      lightboxModal.addEventListener("click", (e) => {
-        if (e.target === lightboxModal) closeLightbox();
-      });
-
-      lightboxDownload.addEventListener("click", () => {
-        if (state.lightboxPhoto) {
-          downloadDataUrl(
-            state.lightboxPhoto.dataUrl,
-            state.lightboxPhoto.filename || `snapbooth_${state.lightboxPhoto.id}.png`
-          );
-          showToast("Downloaded to device!", "success");
+      function sendSync(payload) {
+        if (state.dataConn && state.dataConn.open) {
+          try {
+            state.dataConn.send(payload);
+          } catch (_) {}
         }
-      });
+      }
 
-      clearAllBtn.addEventListener("click", () => confirmModal.classList.add("open"));
-      confirmCancel.addEventListener("click", () => confirmModal.classList.remove("open"));
-      confirmModal.addEventListener("click", (e) => {
-        if (e.target === confirmModal) confirmModal.classList.remove("open");
-      });
-      confirmClear.addEventListener("click", () => {
-        state.photos = [];
-        persistGallery();
-        renderGallery();
-        confirmModal.classList.remove("open");
-        showToast("Local Gallery cleared.");
-      });
+      function setupDataConn(conn) {
+        state.dataConn = conn;
+        conn.on("open", () => {
+          setStatus("connected", "Connected with Friend", "Synced! Filter, border, sticker, and snap actions update both screens.");
+          sendSync({
+            type: "hello",
+            filterId: state.filterId,
+            borderId: state.borderId,
+            duoLayout: state.duoLayout,
+            flashOn: state.flashOn,
+            stickers: state.stickers
+          });
+        });
 
-      /* =====================================================================
-         EVENT LISTENERS
-         ===================================================================== */
-      toggleMirror.addEventListener("click", () => {
-        state.mirrored = !state.mirrored;
-        video.classList.toggle("mirrored", state.mirrored);
-        toggleMirror.classList.toggle("active", state.mirrored);
-        toggleMirror.setAttribute("aria-pressed", String(state.mirrored));
-      });
+        conn.on("data", (data) => {
+          if (!data || typeof data !== "object") return;
+          if (data.type === "filter") {
+            state.filterId = data.filterId;
+            applyFilterToVideos();
+          } else if (data.type === "border") {
+            state.borderId = data.borderId;
+            applyBorderToStage();
+          } else if (data.type === "layout") {
+            state.duoLayout = data.duoLayout;
+            applyDuoLayout();
+          } else if (data.type === "flash") {
+            state.flashOn = Boolean(data.flashOn);
+            flashBtn.classList.toggle("active", state.flashOn);
+            flashBtn.textContent = `⚡ Flash: ${state.flashOn ? "On" : "Off"}`;
+          } else if (data.type === "stickers" && Array.isArray(data.stickers)) {
+            state.stickers = data.stickers;
+            renderStickers();
+          } else if (data.type === "snap") {
+            state.stripMode = Boolean(data.stripMode);
+            state.timerOn = Boolean(data.timerOn);
+            stripBtn.classList.toggle("active", state.stripMode);
+            stripBtn.textContent = `🎞️ 4-Shot Strip: ${state.stripMode ? "On" : "Off"}`;
+            timerBtn.classList.toggle("active", state.timerOn);
+            timerBtn.textContent = `⏱️ 3s Timer: ${state.timerOn ? "On" : "Off"}`;
+            performCapture(true);
+          } else if (data.type === "hello") {
+            state.filterId = data.filterId || state.filterId;
+            state.borderId = data.borderId || state.borderId;
+            state.duoLayout = data.duoLayout || state.duoLayout;
+            if (typeof data.flashOn === "boolean") state.flashOn = data.flashOn;
+            if (Array.isArray(data.stickers)) state.stickers = data.stickers;
+            applyFilterToVideos();
+            applyBorderToStage();
+            applyDuoLayout();
+            renderStickers();
+          }
+        });
 
-      toggleTimer.addEventListener("click", () => {
-        state.timerEnabled = !state.timerEnabled;
-        toggleTimer.classList.toggle("active", state.timerEnabled);
-        toggleTimer.setAttribute("aria-pressed", String(state.timerEnabled));
-      });
+        conn.on("close", () => {
+          leaveRoom();
+        });
+      }
 
-      toggleStrip.addEventListener("click", () => {
-        state.stripMode = !state.stripMode;
-        toggleStrip.classList.toggle("active", state.stripMode);
-        toggleStrip.setAttribute("aria-pressed", String(state.stripMode));
-        shutterLabel.textContent = state.stripMode ? "Snap 4-Shot Strip" : "Snap Photo";
-        updateStageBadge();
-      });
+      function setupMediaConn(call) {
+        state.mediaConn = call;
+        call.on("stream", (remoteStream) => {
+          state.remoteStream = remoteStream;
+          remoteVideo.srcObject = remoteStream;
+          applyDuoLayout();
+        });
+        call.on("close", () => {
+          state.remoteStream = null;
+          remoteVideo.srcObject = null;
+          applyDuoLayout();
+        });
+      }
 
-      toggleAutoDownload.addEventListener("click", () => {
-        state.autoDownload = !state.autoDownload;
-        toggleAutoDownload.classList.toggle("active-neon", state.autoDownload);
-        toggleAutoDownload.setAttribute("aria-pressed", String(state.autoDownload));
-        showToast(state.autoDownload ? "Auto-download ON" : "Auto-download OFF");
-      });
+      function createPeer(id) {
+        if (typeof Peer === "undefined") {
+          setStatus("error", "PeerJS failed to load", "Check your internet connection and reload.");
+          return null;
+        }
+        return new Peer(id, {
+          config: {
+            iceServers: [
+              { urls: "stun:stun.l.google.com:19302" },
+              { urls: "stun:stun1.l.google.com:19302" }
+            ]
+          }
+        });
+      }
 
+      function createRoom() {
+        leaveRoom(false);
+        const code = randomCode();
+        state.roomCode = code;
+        state.isHost = true;
+        setStatus("waiting", "Waiting for friend...", `Share room code ${code} with your friend.`);
+        roomCodeValue.textContent = code;
+        roomCodeBox.style.display = "inline-flex";
+        leaveRoomBtn.style.display = "inline-flex";
+
+        const peer = createPeer("snapbooth-" + code);
+        if (!peer) return;
+        state.peer = peer;
+
+        peer.on("connection", (conn) => setupDataConn(conn));
+        peer.on("call", (call) => {
+          call.answer(state.stream || undefined);
+          setupMediaConn(call);
+        });
+        peer.on("error", (err) => {
+          setStatus("error", "Connection Error", "Could not host room (" + err.type + "). Try again.");
+        });
+      }
+
+      function joinRoom() {
+        const code = joinCodeInput.value.trim().toUpperCase();
+        if (code.length < 4) {
+          alert("Please enter a valid room code.");
+          return;
+        }
+        leaveRoom(false);
+        state.roomCode = code;
+        state.isHost = false;
+        setStatus("connecting", "Connecting...", `Joining room ${code}...`);
+        leaveRoomBtn.style.display = "inline-flex";
+
+        const peer = createPeer(undefined);
+        if (!peer) return;
+        state.peer = peer;
+
+        peer.on("open", () => {
+          const targetId = "snapbooth-" + code;
+          const conn = peer.connect(targetId);
+          setupDataConn(conn);
+          if (state.stream) {
+            const call = peer.call(targetId, state.stream);
+            setupMediaConn(call);
+          }
+        });
+
+        peer.on("error", (err) => {
+          setStatus(
+            "error",
+            "Connection Error",
+            "Could not connect (" + err.type + "). Strict Wi-Fi/NAT firewalls may block direct P2P."
+          );
+        });
+      }
+
+      function leaveRoom(resetStatus = true) {
+        try { if (state.dataConn) state.dataConn.close(); } catch (_) {}
+        try { if (state.mediaConn) state.mediaConn.close(); } catch (_) {}
+        try { if (state.peer) state.peer.destroy(); } catch (_) {}
+        state.dataConn = null;
+        state.mediaConn = null;
+        state.peer = null;
+        state.remoteStream = null;
+        remoteVideo.srcObject = null;
+        roomCodeBox.style.display = "none";
+        leaveRoomBtn.style.display = "none";
+        applyDuoLayout();
+        if (resetStatus) {
+          setStatus("", "Solo / Offline", "100% free peer-to-peer connection via PeerJS + Google STUN. Photos are stitched and saved locally on both devices with no database.");
+        }
+      }
+
+      retryCameraBtn.addEventListener("click", startCamera);
       createRoomBtn.addEventListener("click", createRoom);
       joinRoomBtn.addEventListener("click", joinRoom);
-      joinCodeInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") joinRoom();
-      });
-      copyCodeBtn.addEventListener("click", () => {
-        const text = roomCodeDisplay.textContent;
-        const temp = document.createElement("textarea");
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        temp.remove();
-        showToast(`Copied room code: ${text}`, "success");
-      });
-      toggleDuoLayout.addEventListener("click", () => {
-        const next = state.duoLayout === "side" ? "stacked" : "side";
-        setDuoLayout(next, true);
-      });
       leaveRoomBtn.addEventListener("click", () => leaveRoom(true));
 
-      shutterBtn.addEventListener("click", handleShutter);
-      retryCameraBtn.addEventListener("click", initCamera);
+      copyCodeBtn.addEventListener("click", () => {
+        if (!state.roomCode) return;
+        navigator.clipboard?.writeText(state.roomCode);
+        copyCodeBtn.textContent = "Copied!";
+        setTimeout(() => (copyCodeBtn.textContent = "Copy"), 1200);
+      });
 
-      // Keyboard shortcut: Escape closes modals, Space snaps photo
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          closeLightbox();
-          confirmModal.classList.remove("open");
-        } else if (e.code === "Space" && !lightboxModal.classList.contains("open") && !confirmModal.classList.contains("open")) {
-          if (document.activeElement.tagName !== "BUTTON") {
-            e.preventDefault();
-            handleShutter();
-          }
+      layoutSideBtn.addEventListener("click", () => {
+        state.duoLayout = "side-by-side";
+        applyDuoLayout();
+        sendSync({ type: "layout", duoLayout: state.duoLayout });
+      });
+
+      layoutStackBtn.addEventListener("click", () => {
+        state.duoLayout = "stacked";
+        applyDuoLayout();
+        sendSync({ type: "layout", duoLayout: state.duoLayout });
+      });
+
+      mirrorBtn.addEventListener("click", () => {
+        state.mirrored = !state.mirrored;
+        localVideo.classList.toggle("mirrored", state.mirrored);
+        mirrorBtn.classList.toggle("active", state.mirrored);
+        mirrorBtn.textContent = `🪞 Mirror: ${state.mirrored ? "On" : "Off"}`;
+      });
+
+      timerBtn.addEventListener("click", () => {
+        state.timerOn = !state.timerOn;
+        timerBtn.classList.toggle("active", state.timerOn);
+        timerBtn.textContent = `⏱️ 3s Timer: ${state.timerOn ? "On" : "Off"}`;
+      });
+
+      flashBtn.addEventListener("click", () => {
+        state.flashOn = !state.flashOn;
+        flashBtn.classList.toggle("active", state.flashOn);
+        flashBtn.textContent = `⚡ Flash: ${state.flashOn ? "On" : "Off"}`;
+        sendSync({ type: "flash", flashOn: state.flashOn });
+      });
+
+      stripBtn.addEventListener("click", () => {
+        state.stripMode = !state.stripMode;
+        stripBtn.classList.toggle("active", state.stripMode);
+        stripBtn.textContent = `🎞️ 4-Shot Strip: ${state.stripMode ? "On" : "Off"}`;
+      });
+
+      autoSaveBtn.addEventListener("click", () => {
+        state.autoSave = !state.autoSave;
+        autoSaveBtn.classList.toggle("active", state.autoSave);
+        autoSaveBtn.textContent = `Auto-Save: ${state.autoSave ? "On" : "Off"}`;
+      });
+
+      snapBtn.addEventListener("click", () => performCapture(false));
+
+      stickerSizeSlider.addEventListener("input", (e) => setSelectedStickerScale(parseFloat(e.target.value)));
+      stickerSmallerBtn.addEventListener("click", () => {
+        const sel = state.stickers.find((s) => s.id === state.selectedStickerId);
+        if (sel) setSelectedStickerScale(sel.scale - 0.1);
+      });
+      stickerLargerBtn.addEventListener("click", () => {
+        const sel = state.stickers.find((s) => s.id === state.selectedStickerId);
+        if (sel) setSelectedStickerScale(sel.scale + 0.1);
+      });
+      removeStickerBtn.addEventListener("click", () => {
+        state.stickers = state.stickers.filter((s) => s.id !== state.selectedStickerId);
+        state.selectedStickerId = null;
+        renderStickers();
+        sendSync({ type: "stickers", stickers: state.stickers });
+      });
+      clearStickersBtn.addEventListener("click", () => {
+        state.stickers = [];
+        state.selectedStickerId = null;
+        renderStickers();
+        sendSync({ type: "stickers", stickers: state.stickers });
+      });
+
+      clearGalleryBtn.addEventListener("click", () => {
+        if (!state.gallery.length) return;
+        if (confirm("Clear all photos from your local gallery?")) {
+          state.gallery = [];
+          persistGallery();
+          renderGallery();
         }
       });
 
-      /* =====================================================================
-         BOOT
-         ===================================================================== */
-      renderFilters();
+      lightboxCloseBtn.addEventListener("click", () => lightbox.classList.remove("open"));
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.classList.remove("open");
+      });
+      lightboxDownloadBtn.addEventListener("click", () => {
+        if (currentLightboxItem) {
+          downloadDataUrl(currentLightboxItem.dataUrl, `snapbooth-${currentLightboxItem.timestamp}.png`);
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && document.activeElement?.tagName !== "INPUT") {
+          e.preventDefault();
+          performCapture(false);
+        } else if (e.key === "Escape") {
+          lightbox.classList.remove("open");
+        }
+      });
+
       loadGallery();
-      renderGallery();
-      initCamera();
+      applyFilterToVideos();
+      applyBorderToStage();
+      applyDuoLayout();
+      startCamera();
     })();
   </script>
 </body>
