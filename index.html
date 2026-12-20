@@ -180,7 +180,7 @@
       min-width: 0;
     }
 
-    /* Duo Panel */
+    /* Group Panel */
     .duo-panel {
       display: flex;
       flex-direction: column;
@@ -333,7 +333,6 @@
       border-radius: 999px;
     }
 
-    /* Segmented toggle group for Duo layout */
     .segmented {
       display: inline-flex;
       background: rgba(15, 23, 42, 0.55);
@@ -420,23 +419,56 @@
       justify-content: center;
     }
 
+    /* Dynamic 1–5 person grid */
     .duo-grid {
       width: 100%;
       height: 100%;
       display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr;
+      gap: 4px;
+      padding: 0;
+      background: #020617;
     }
 
-    .duo-grid.side-by-side {
+    .duo-grid.count-1 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      gap: 0;
+    }
+
+    .duo-grid.count-2.side-by-side {
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr;
     }
 
-    .duo-grid.stacked {
+    .duo-grid.count-2.stacked {
       grid-template-columns: 1fr;
       grid-template-rows: 1fr 1fr;
     }
+
+    .duo-grid.count-3 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .duo-grid.count-3 .video-slot:nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+    .duo-grid.count-3 .video-slot:nth-child(2) { grid-column: 3 / 5; grid-row: 1; }
+    .duo-grid.count-3 .video-slot:nth-child(3) { grid-column: 2 / 4; grid-row: 2; }
+
+    .duo-grid.count-4 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .duo-grid.count-5 {
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .duo-grid.count-5 .video-slot:nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+    .duo-grid.count-5 .video-slot:nth-child(2) { grid-column: 3 / 5; grid-row: 1; }
+    .duo-grid.count-5 .video-slot:nth-child(3) { grid-column: 5 / 7; grid-row: 1; }
+    .duo-grid.count-5 .video-slot:nth-child(4) { grid-column: 2 / 4; grid-row: 2; }
+    .duo-grid.count-5 .video-slot:nth-child(5) { grid-column: 4 / 6; grid-row: 2; }
 
     .video-slot {
       position: relative;
@@ -444,6 +476,11 @@
       height: 100%;
       overflow: hidden;
       background: #090e1a;
+      border-radius: 6px;
+    }
+
+    .duo-grid.count-1 .video-slot {
+      border-radius: 0;
     }
 
     .video-slot video {
@@ -646,7 +683,6 @@
       min-width: 115px;
     }
 
-    /* Modern range slider */
     .sticker-tools input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -752,7 +788,6 @@
       font-weight: 600;
     }
 
-    /* Light-surface icon buttons inside Polaroid cards */
     .polaroid-btn {
       width: 24px;
       height: 24px;
@@ -829,7 +864,6 @@
       border-top: 1px solid rgba(148, 163, 184, 0.12);
     }
 
-    /* Responsive */
     @media (max-width: 980px) {
       .app-main {
         grid-template-columns: 1fr;
@@ -867,22 +901,22 @@
       </div>
       <div>
         <h1>Snap<span>Booth</span></h1>
-        <p>Private Local &amp; Duo Photobooth</p>
+        <p>Private Local &amp; Group Photobooth</p>
       </div>
     </div>
     <div id="duoStatusPill" class="status-pill">
       <span class="status-dot"></span>
-      <span id="duoStatusText">Solo / Offline</span>
+      <span id="duoStatusText">Solo (1/5)</span>
     </div>
   </header>
 
   <main class="app-main">
     <div class="left-col">
-      <!-- Duo Mode Card -->
+      <!-- Group Mode Card -->
       <section class="card duo-panel">
         <div class="card-header" style="margin-bottom: 2px;">
-          <h2 class="card-title">🤝 Duo Mode (Join a Friend)</h2>
-          <div class="segmented">
+          <h2 class="card-title">🤝 Group Room (Up to 5 People)</h2>
+          <div class="segmented" id="duoLayoutToggle">
             <button id="layoutSideBtn" class="small active" type="button">Side-by-Side</button>
             <button id="layoutStackBtn" class="small" type="button">Stacked</button>
           </div>
@@ -898,7 +932,7 @@
           <button id="leaveRoomBtn" class="danger" type="button" style="display: none;">Leave Room</button>
         </div>
         <p id="duoNote" class="duo-note">
-          100% free peer-to-peer connection via PeerJS + Google STUN. Photos are stitched and saved locally on both devices with no database.
+          Free P2P room for up to 5 friends via PeerJS + Google STUN. Photos are stitched with balanced layouts and saved locally on each device.
         </p>
       </section>
 
@@ -906,14 +940,10 @@
       <section class="card">
         <div id="stageWrapper" class="stage-wrapper">
           <div class="camera-stage" id="cameraStage">
-            <div id="duoGrid" class="duo-grid">
+            <div id="duoGrid" class="duo-grid count-1">
               <div class="video-slot" id="localSlot">
                 <video id="localVideo" autoplay playsinline muted class="mirrored"></video>
                 <span class="video-label">You</span>
-              </div>
-              <div class="video-slot" id="remoteSlot" style="display: none;">
-                <video id="remoteVideo" autoplay playsinline></video>
-                <span class="video-label">Friend</span>
               </div>
             </div>
 
@@ -966,7 +996,7 @@
         <div class="section-label">Borders / Frames (1-Pic &amp; 4-Shot Strip)</div>
         <div id="bordersBar" class="chip-bar"></div>
 
-        <div class="section-label">Stickers &amp; Decorations (Drag on preview • Synced in Duo)</div>
+        <div class="section-label">Stickers &amp; Decorations (Drag on preview • Synced in Room)</div>
         <div id="stickersPalette" class="chip-bar"></div>
         <div class="sticker-tools">
           <label>
@@ -998,6 +1028,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "snapbooth_gallery_v2";
+      const MAX_PEERS = 5; // Total including you
 
       const FILTERS = [
         { id: "normal", label: "Normal", css: "none" },
@@ -1034,7 +1065,6 @@
 
       const state = {
         stream: null,
-        remoteStream: null,
         mirrored: true,
         timerOn: true,
         flashOn: true,
@@ -1048,16 +1078,15 @@
         selectedStickerId: null,
         gallery: [],
         peer: null,
-        dataConn: null,
-        mediaConn: null,
+        myPeerId: null,
         roomCode: null,
-        isHost: false
+        isHost: false,
+        // Map<peerId, { dataConn, mediaConn, stream, videoEl, slotEl, label }>
+        peers: new Map()
       };
 
       const $ = (id) => document.getElementById(id);
       const localVideo = $("localVideo");
-      const remoteVideo = $("remoteVideo");
-      const remoteSlot = $("remoteSlot");
       const duoGrid = $("duoGrid");
       const stageWrapper = $("stageWrapper");
       const stickerLayer = $("stickerLayer");
@@ -1076,6 +1105,7 @@
       const joinCodeInput = $("joinCodeInput");
       const joinRoomBtn = $("joinRoomBtn");
       const leaveRoomBtn = $("leaveRoomBtn");
+      const duoLayoutToggle = $("duoLayoutToggle");
       const layoutSideBtn = $("layoutSideBtn");
       const layoutStackBtn = $("layoutStackBtn");
 
@@ -1152,6 +1182,38 @@
         if (note) duoNote.textContent = note;
       }
 
+      function getActiveParticipants() {
+        // Returns array of { video, mirrored, label }
+        const list = [{ video: localVideo, mirrored: state.mirrored, label: "You" }];
+        let idx = 1;
+        state.peers.forEach((entry) => {
+          if (entry.stream && entry.videoEl) {
+            list.push({ video: entry.videoEl, mirrored: false, label: entry.label || `Friend ${idx}` });
+            idx++;
+          }
+        });
+        return list;
+      }
+
+      function updateRoomStatusText() {
+        const count = getActiveParticipants().length;
+        if (!state.peer) {
+          setStatus("", `Solo (1/${MAX_PEERS})`);
+        } else if (count === 1) {
+          setStatus(
+            "waiting",
+            `Waiting (1/${MAX_PEERS})`,
+            state.roomCode ? `Share room code ${state.roomCode} with up to 4 friends.` : undefined
+          );
+        } else {
+          setStatus(
+            "connected",
+            `In Room (${count}/${MAX_PEERS})`,
+            "Synced! Filters, borders, stickers, and snaps update every screen in real time."
+          );
+        }
+      }
+
       function getCurrentFilterCSS() {
         const f = FILTERS.find((x) => x.id === state.filterId);
         return f ? f.css : "none";
@@ -1160,7 +1222,9 @@
       function applyFilterToVideos() {
         const css = getCurrentFilterCSS();
         localVideo.style.filter = css;
-        remoteVideo.style.filter = css;
+        state.peers.forEach((entry) => {
+          if (entry.videoEl) entry.videoEl.style.filter = css;
+        });
         filtersBar.querySelectorAll("button").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.id === state.filterId);
         });
@@ -1174,14 +1238,17 @@
       }
 
       function applyDuoLayout() {
-        const isDuo = Boolean(state.remoteStream);
-        remoteSlot.style.display = isDuo ? "block" : "none";
-        duoGrid.classList.remove("side-by-side", "stacked");
-        if (isDuo) {
+        const count = Math.min(MAX_PEERS, getActiveParticipants().length);
+        duoGrid.className = `duo-grid count-${count}`;
+        if (count === 2) {
           duoGrid.classList.add(state.duoLayout);
         }
+        // Only show Side-by-Side / Stacked toggle when 2 people are connected
+        duoLayoutToggle.style.opacity = count === 2 ? "1" : "0.45";
+        duoLayoutToggle.style.pointerEvents = count === 2 ? "auto" : "none";
         layoutSideBtn.classList.toggle("active", state.duoLayout === "side-by-side");
         layoutStackBtn.classList.toggle("active", state.duoLayout === "stacked");
+        updateRoomStatusText();
       }
 
       function setFlash(active) {
@@ -1207,7 +1274,7 @@
         state.stickers.push(item);
         state.selectedStickerId = item.id;
         renderStickers();
-        sendSync({ type: "stickers", stickers: state.stickers });
+        broadcastSync({ type: "stickers", stickers: state.stickers });
       }
 
       function renderStickers() {
@@ -1249,7 +1316,7 @@
             const onUp = () => {
               window.removeEventListener("pointermove", onMove);
               window.removeEventListener("pointerup", onUp);
-              sendSync({ type: "stickers", stickers: state.stickers });
+              broadcastSync({ type: "stickers", stickers: state.stickers });
             };
             window.addEventListener("pointermove", onMove);
             window.addEventListener("pointerup", onUp);
@@ -1273,7 +1340,7 @@
         if (!sel) return;
         sel.scale = Math.min(2.5, Math.max(0.5, Number(newScale.toFixed(1))));
         renderStickers();
-        sendSync({ type: "stickers", stickers: state.stickers });
+        broadcastSync({ type: "stickers", stickers: state.stickers });
       }
 
       FILTERS.forEach((f) => {
@@ -1285,7 +1352,7 @@
         b.addEventListener("click", () => {
           state.filterId = f.id;
           applyFilterToVideos();
-          sendSync({ type: "filter", filterId: state.filterId });
+          broadcastSync({ type: "filter", filterId: state.filterId });
         });
         filtersBar.appendChild(b);
       });
@@ -1299,7 +1366,7 @@
         b.addEventListener("click", () => {
           state.borderId = br.id;
           applyBorderToStage();
-          sendSync({ type: "border", borderId: state.borderId });
+          broadcastSync({ type: "border", borderId: state.borderId });
         });
         bordersBar.appendChild(b);
       });
@@ -1313,31 +1380,36 @@
         stickersPalette.appendChild(b);
       });
 
-      function drawVideoCover(ctx, video, dx, dy, dw, dh, mirrored) {
+      /* Rounded tile helper for clean multi-person canvas captures */
+      function drawRoundedVideoTile(ctx, video, dx, dy, dw, dh, radius, mirrored) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(dx, dy, dw, dh, radius);
+        ctx.clip();
+
         if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
           ctx.fillStyle = "#090e1a";
           ctx.fillRect(dx, dy, dw, dh);
-          return;
-        }
-        const vw = video.videoWidth;
-        const vh = video.videoHeight;
-        const targetRatio = dw / dh;
-        const videoRatio = vw / vh;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (videoRatio > targetRatio) {
-          sw = vh * targetRatio;
-          sx = (vw - sw) / 2;
         } else {
-          sh = vw / targetRatio;
-          sy = (vh - sh) / 2;
-        }
-        ctx.save();
-        if (mirrored) {
-          ctx.translate(dx + dw, dy);
-          ctx.scale(-1, 1);
-          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
-        } else {
-          ctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          const targetRatio = dw / dh;
+          const videoRatio = vw / vh;
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (videoRatio > targetRatio) {
+            sw = vh * targetRatio;
+            sx = (vw - sw) / 2;
+          } else {
+            sh = vw / targetRatio;
+            sy = (vh - sh) / 2;
+          }
+          if (mirrored) {
+            ctx.translate(dx + dw, dy);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
+          } else {
+            ctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
+          }
         }
         ctx.restore();
       }
@@ -1372,25 +1444,70 @@
         });
       }
 
-      function captureFrameToCanvas() {
-        const w = 960;
-        const h = 720;
+      function captureFrameToCanvas(isStrip) {
+        const participants = getActiveParticipants().slice(0, MAX_PEERS);
+        const count = participants.length;
+        // Balanced aspect ratios: 4:3 for single photos & strips (slightly wider for 5-person)
+        const w = isStrip ? 840 : 1080;
+        const h = isStrip ? 560 : (count === 5 ? 720 : 810);
+        const gap = count === 1 ? 0 : 10;
+        const radius = count === 1 ? 10 : 14;
+
         const c = document.createElement("canvas");
         c.width = w;
         c.height = h;
         const ctx = c.getContext("2d");
+
+        // Dark backing behind rounded gutters
+        ctx.fillStyle = "#0b1120";
+        ctx.fillRect(0, 0, w, h);
+
         ctx.filter = getCurrentFilterCSS();
 
-        if (state.remoteStream) {
+        if (count === 1) {
+          drawRoundedVideoTile(ctx, participants[0].video, 0, 0, w, h, radius, participants[0].mirrored);
+        } else if (count === 2) {
           if (state.duoLayout === "side-by-side") {
-            drawVideoCover(ctx, localVideo, 0, 0, w / 2, h, state.mirrored);
-            drawVideoCover(ctx, remoteVideo, w / 2, 0, w / 2, h, false);
+            const tw = (w - gap * 3) / 2;
+            const th = h - gap * 2;
+            drawRoundedVideoTile(ctx, participants[0].video, gap, gap, tw, th, radius, participants[0].mirrored);
+            drawRoundedVideoTile(ctx, participants[1].video, gap * 2 + tw, gap, tw, th, radius, participants[1].mirrored);
           } else {
-            drawVideoCover(ctx, localVideo, 0, 0, w, h / 2, state.mirrored);
-            drawVideoCover(ctx, remoteVideo, 0, h / 2, w, h / 2, false);
+            const tw = w - gap * 2;
+            const th = (h - gap * 3) / 2;
+            drawRoundedVideoTile(ctx, participants[0].video, gap, gap, tw, th, radius, participants[0].mirrored);
+            drawRoundedVideoTile(ctx, participants[1].video, gap, gap * 2 + th, tw, th, radius, participants[1].mirrored);
+          }
+        } else if (count === 3) {
+          const tw = (w - gap * 3) / 2;
+          const th = (h - gap * 3) / 2;
+          // Top row: 2 tiles
+          drawRoundedVideoTile(ctx, participants[0].video, gap, gap, tw, th, radius, participants[0].mirrored);
+          drawRoundedVideoTile(ctx, participants[1].video, gap * 2 + tw, gap, tw, th, radius, participants[1].mirrored);
+          // Bottom row: 1 centered tile
+          drawRoundedVideoTile(ctx, participants[2].video, (w - tw) / 2, gap * 2 + th, tw, th, radius, participants[2].mirrored);
+        } else if (count === 4) {
+          const tw = (w - gap * 3) / 2;
+          const th = (h - gap * 3) / 2;
+          for (let i = 0; i < 4; i++) {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const dx = gap + col * (tw + gap);
+            const dy = gap + row * (th + gap);
+            drawRoundedVideoTile(ctx, participants[i].video, dx, dy, tw, th, radius, participants[i].mirrored);
           }
         } else {
-          drawVideoCover(ctx, localVideo, 0, 0, w, h, state.mirrored);
+          // 5 people: 3 on top, 2 centered on bottom
+          const tw = (w - gap * 4) / 3;
+          const th = (h - gap * 3) / 2;
+          for (let i = 0; i < 3; i++) {
+            const dx = gap + i * (tw + gap);
+            drawRoundedVideoTile(ctx, participants[i].video, dx, gap, tw, th, radius, participants[i].mirrored);
+          }
+          const bottomRowWidth = tw * 2 + gap;
+          const bottomStartX = (w - bottomRowWidth) / 2;
+          drawRoundedVideoTile(ctx, participants[3].video, bottomStartX, gap * 2 + th, tw, th, radius, participants[3].mirrored);
+          drawRoundedVideoTile(ctx, participants[4].video, bottomStartX + tw + gap, gap * 2 + th, tw, th, radius, participants[4].mirrored);
         }
 
         ctx.filter = "none";
@@ -1401,13 +1518,14 @@
       function wrapWithBorder(frames, isStrip) {
         const borderId = state.borderId;
         const b = BORDERS.find((x) => x.id === borderId) || BORDERS[0];
-        const pad = borderId === "none" ? (isStrip ? 16 : 0) : 34;
-        const bottomPad = borderId === "none" ? (isStrip ? 36 : 0) : 74;
-        const gap = isStrip ? 20 : 0;
+        const pad = borderId === "none" ? (isStrip ? 28 : 0) : (isStrip ? 42 : 44);
+        const bottomPad = borderId === "none" ? (isStrip ? 72 : 0) : (isStrip ? 104 : 112);
+        const gap = isStrip ? 26 : 0;
 
         const frameW = frames[0].width;
         const frameH = frames[0].height;
-        const totalW = frameW + pad * 2 + (borderId === "film" ? 36 : 0);
+        const filmExtra = borderId === "film" ? 56 : 0;
+        const totalW = frameW + pad * 2 + filmExtra;
         const totalH = frameH * frames.length + gap * (frames.length - 1) + pad + bottomPad;
 
         const out = document.createElement("canvas");
@@ -1428,28 +1546,41 @@
         }
         ctx.fillRect(0, 0, totalW, totalH);
 
-        const offsetX = pad + (borderId === "film" ? 18 : 0);
+        const offsetX = pad + (borderId === "film" ? 28 : 0);
         if (borderId === "film") {
           ctx.fillStyle = "#334155";
-          for (let y = 20; y < totalH - 20; y += 36) {
-            ctx.fillRect(10, y, 14, 20);
-            ctx.fillRect(totalW - 24, y, 14, 20);
+          for (let y = 26; y < totalH - 26; y += 44) {
+            ctx.beginPath();
+            ctx.roundRect(14, y, 18, 24, 4);
+            ctx.roundRect(totalW - 32, y, 18, 24, 4);
+            ctx.fill();
           }
         }
 
         frames.forEach((f, idx) => {
           const y = pad + idx * (frameH + gap);
+          ctx.save();
+          if (borderId !== "none" || isStrip) {
+            ctx.shadowColor = "rgba(2, 6, 23, 0.22)";
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 4;
+          }
+          ctx.beginPath();
+          ctx.roundRect(offsetX, y, frameW, frameH, 12);
+          ctx.clip();
           ctx.drawImage(f, offsetX, y);
+          ctx.restore();
         });
 
-        if (bottomPad >= 36) {
+        if (bottomPad >= 64) {
           ctx.fillStyle = b.textColor;
-          ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
           ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
           ctx.fillText(
             "SnapBooth • " + new Date().toLocaleDateString(),
             totalW / 2,
-            totalH - Math.max(20, bottomPad / 2 - 4)
+            totalH - bottomPad / 2
           );
         }
 
@@ -1475,8 +1606,8 @@
         state.isCapturing = true;
         snapBtn.disabled = true;
 
-        if (!fromRemote && state.dataConn && state.dataConn.open) {
-          sendSync({
+        if (!fromRemote) {
+          broadcastSync({
             type: "snap",
             stripMode: state.stripMode,
             timerOn: state.timerOn
@@ -1494,7 +1625,7 @@
             await new Promise((r) => setTimeout(r, 350));
           }
           playShutter();
-          frames.push(captureFrameToCanvas());
+          frames.push(captureFrameToCanvas(state.stripMode));
           if (state.flashOn) {
             await new Promise((r) => setTimeout(r, 120));
             setFlash(false);
@@ -1618,6 +1749,7 @@
         });
       }
 
+      /* ---------------- PeerJS 5-Person Full-Mesh Networking ---------------- */
       function randomCode() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         let out = "";
@@ -1625,19 +1757,115 @@
         return out;
       }
 
-      function sendSync(payload) {
-        if (state.dataConn && state.dataConn.open) {
-          try {
-            state.dataConn.send(payload);
-          } catch (_) {}
+      function getOrCreatePeerEntry(peerId) {
+        if (!state.peers.has(peerId)) {
+          state.peers.set(peerId, {
+            dataConn: null,
+            mediaConn: null,
+            stream: null,
+            videoEl: null,
+            slotEl: null,
+            label: `Friend ${state.peers.size + 1}`
+          });
+        }
+        return state.peers.get(peerId);
+      }
+
+      function attachRemoteStream(peerId, stream) {
+        const entry = getOrCreatePeerEntry(peerId);
+        entry.stream = stream;
+
+        if (!entry.slotEl) {
+          const slot = document.createElement("div");
+          slot.className = "video-slot";
+          slot.dataset.peerId = peerId;
+
+          const video = document.createElement("video");
+          video.autoplay = true;
+          video.playsInline = true;
+          video.style.filter = getCurrentFilterCSS();
+
+          const label = document.createElement("span");
+          label.className = "video-label";
+          label.textContent = entry.label;
+
+          slot.appendChild(video);
+          slot.appendChild(label);
+          duoGrid.appendChild(slot);
+
+          entry.slotEl = slot;
+          entry.videoEl = video;
+        }
+        entry.videoEl.srcObject = stream;
+        relabelRemotePeers();
+        applyDuoLayout();
+      }
+
+      function relabelRemotePeers() {
+        let idx = 1;
+        state.peers.forEach((entry) => {
+          entry.label = `Friend ${idx}`;
+          if (entry.slotEl) {
+            const lbl = entry.slotEl.querySelector(".video-label");
+            if (lbl) lbl.textContent = entry.label;
+          }
+          idx++;
+        });
+      }
+
+      function removePeer(peerId) {
+        const entry = state.peers.get(peerId);
+        if (!entry) return;
+        try { if (entry.dataConn) entry.dataConn.close(); } catch (_) {}
+        try { if (entry.mediaConn) entry.mediaConn.close(); } catch (_) {}
+        if (entry.slotEl && entry.slotEl.parentNode) {
+          entry.slotEl.parentNode.removeChild(entry.slotEl);
+        }
+        state.peers.delete(peerId);
+        relabelRemotePeers();
+        applyDuoLayout();
+      }
+
+      function broadcastSync(payload) {
+        state.peers.forEach((entry) => {
+          if (entry.dataConn && entry.dataConn.open) {
+            try { entry.dataConn.send(payload); } catch (_) {}
+          }
+        });
+      }
+
+      function connectToPeer(targetId, initiateCall = true) {
+        if (!state.peer || targetId === state.myPeerId || state.peers.has(targetId)) return;
+        if (state.peers.size >= MAX_PEERS - 1) return;
+
+        const conn = state.peer.connect(targetId);
+        setupDataConn(conn);
+
+        if (initiateCall && state.stream) {
+          const call = state.peer.call(targetId, state.stream);
+          setupMediaConn(call);
         }
       }
 
       function setupDataConn(conn) {
-        state.dataConn = conn;
+        const peerId = conn.peer;
+
+        // Enforce 5-person maximum on the host
+        if (state.isHost && !state.peers.has(peerId) && state.peers.size >= MAX_PEERS - 1) {
+          conn.on("open", () => {
+            try { conn.send({ type: "room-full" }); } catch (_) {}
+            setTimeout(() => { try { conn.close(); } catch (_) {} }, 250);
+          });
+          return;
+        }
+
+        const entry = getOrCreatePeerEntry(peerId);
+        entry.dataConn = conn;
+
         conn.on("open", () => {
-          setStatus("connected", "Connected with Friend", "Synced! Filter, border, sticker, and snap actions update both screens.");
-          sendSync({
+          updateRoomStatusText();
+          // Sync current customization state
+          conn.send({
             type: "hello",
             filterId: state.filterId,
             borderId: state.borderId,
@@ -1645,10 +1873,25 @@
             flashOn: state.flashOn,
             stickers: state.stickers
           });
+
+          // Host shares list of all existing peers so newcomer connects in full mesh
+          if (state.isHost) {
+            const existingPeers = Array.from(state.peers.keys()).filter((id) => id !== peerId);
+            conn.send({ type: "peer-list", peers: existingPeers });
+          }
         });
 
         conn.on("data", (data) => {
           if (!data || typeof data !== "object") return;
+          if (data.type === "room-full") {
+            alert(`This room is full (maximum ${MAX_PEERS} people).`);
+            leaveRoom(true);
+            return;
+          }
+          if (data.type === "peer-list" && Array.isArray(data.peers)) {
+            data.peers.forEach((otherId) => connectToPeer(otherId, true));
+            return;
+          }
           if (data.type === "filter") {
             state.filterId = data.filterId;
             applyFilterToVideos();
@@ -1686,23 +1929,17 @@
           }
         });
 
-        conn.on("close", () => {
-          leaveRoom();
-        });
+        conn.on("close", () => removePeer(peerId));
+        conn.on("error", () => removePeer(peerId));
       }
 
       function setupMediaConn(call) {
-        state.mediaConn = call;
-        call.on("stream", (remoteStream) => {
-          state.remoteStream = remoteStream;
-          remoteVideo.srcObject = remoteStream;
-          applyDuoLayout();
-        });
-        call.on("close", () => {
-          state.remoteStream = null;
-          remoteVideo.srcObject = null;
-          applyDuoLayout();
-        });
+        const peerId = call.peer;
+        const entry = getOrCreatePeerEntry(peerId);
+        entry.mediaConn = call;
+        call.on("stream", (remoteStream) => attachRemoteStream(peerId, remoteStream));
+        call.on("close", () => removePeer(peerId));
+        call.on("error", () => removePeer(peerId));
       }
 
       function createPeer(id) {
@@ -1725,7 +1962,7 @@
         const code = randomCode();
         state.roomCode = code;
         state.isHost = true;
-        setStatus("waiting", "Waiting for friend...", `Share room code ${code} with your friend.`);
+        setStatus("waiting", `Waiting (1/${MAX_PEERS})`, `Share room code ${code} with up to 4 friends.`);
         roomCodeValue.textContent = code;
         roomCodeBox.style.display = "inline-flex";
         leaveRoomBtn.style.display = "inline-flex";
@@ -1734,8 +1971,15 @@
         if (!peer) return;
         state.peer = peer;
 
+        peer.on("open", (id) => {
+          state.myPeerId = id;
+        });
         peer.on("connection", (conn) => setupDataConn(conn));
         peer.on("call", (call) => {
+          if (!state.peers.has(call.peer) && state.peers.size >= MAX_PEERS - 1) {
+            try { call.close(); } catch (_) {}
+            return;
+          }
           call.answer(state.stream || undefined);
           setupMediaConn(call);
         });
@@ -1760,16 +2004,15 @@
         if (!peer) return;
         state.peer = peer;
 
-        peer.on("open", () => {
-          const targetId = "snapbooth-" + code;
-          const conn = peer.connect(targetId);
-          setupDataConn(conn);
-          if (state.stream) {
-            const call = peer.call(targetId, state.stream);
-            setupMediaConn(call);
-          }
+        peer.on("open", (id) => {
+          state.myPeerId = id;
+          connectToPeer("snapbooth-" + code, true);
         });
-
+        peer.on("connection", (conn) => setupDataConn(conn));
+        peer.on("call", (call) => {
+          call.answer(state.stream || undefined);
+          setupMediaConn(call);
+        });
         peer.on("error", (err) => {
           setStatus(
             "error",
@@ -1780,19 +2023,21 @@
       }
 
       function leaveRoom(resetStatus = true) {
-        try { if (state.dataConn) state.dataConn.close(); } catch (_) {}
-        try { if (state.mediaConn) state.mediaConn.close(); } catch (_) {}
+        Array.from(state.peers.keys()).forEach((peerId) => removePeer(peerId));
         try { if (state.peer) state.peer.destroy(); } catch (_) {}
-        state.dataConn = null;
-        state.mediaConn = null;
         state.peer = null;
-        state.remoteStream = null;
-        remoteVideo.srcObject = null;
+        state.myPeerId = null;
+        state.roomCode = null;
+        state.isHost = false;
         roomCodeBox.style.display = "none";
         leaveRoomBtn.style.display = "none";
         applyDuoLayout();
         if (resetStatus) {
-          setStatus("", "Solo / Offline", "100% free peer-to-peer connection via PeerJS + Google STUN. Photos are stitched and saved locally on both devices with no database.");
+          setStatus(
+            "",
+            `Solo (1/${MAX_PEERS})`,
+            "Free P2P room for up to 5 friends via PeerJS + Google STUN. Photos are stitched with balanced layouts and saved locally on each device."
+          );
         }
       }
 
@@ -1811,13 +2056,13 @@
       layoutSideBtn.addEventListener("click", () => {
         state.duoLayout = "side-by-side";
         applyDuoLayout();
-        sendSync({ type: "layout", duoLayout: state.duoLayout });
+        broadcastSync({ type: "layout", duoLayout: state.duoLayout });
       });
 
       layoutStackBtn.addEventListener("click", () => {
         state.duoLayout = "stacked";
         applyDuoLayout();
-        sendSync({ type: "layout", duoLayout: state.duoLayout });
+        broadcastSync({ type: "layout", duoLayout: state.duoLayout });
       });
 
       mirrorBtn.addEventListener("click", () => {
@@ -1837,7 +2082,7 @@
         state.flashOn = !state.flashOn;
         flashBtn.classList.toggle("active", state.flashOn);
         flashBtn.textContent = `⚡ Flash: ${state.flashOn ? "On" : "Off"}`;
-        sendSync({ type: "flash", flashOn: state.flashOn });
+        broadcastSync({ type: "flash", flashOn: state.flashOn });
       });
 
       stripBtn.addEventListener("click", () => {
@@ -1867,13 +2112,13 @@
         state.stickers = state.stickers.filter((s) => s.id !== state.selectedStickerId);
         state.selectedStickerId = null;
         renderStickers();
-        sendSync({ type: "stickers", stickers: state.stickers });
+        broadcastSync({ type: "stickers", stickers: state.stickers });
       });
       clearStickersBtn.addEventListener("click", () => {
         state.stickers = [];
         state.selectedStickerId = null;
         renderStickers();
-        sendSync({ type: "stickers", stickers: state.stickers });
+        broadcastSync({ type: "stickers", stickers: state.stickers });
       });
 
       clearGalleryBtn.addEventListener("click", () => {
