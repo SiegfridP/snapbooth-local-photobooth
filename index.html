@@ -1000,7 +1000,10 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = "snapbooth_gallery_v2";
+      const LEGACY_STORAGE_KEY = "snapbooth_gallery_v2";
+      const DB_NAME = "snapbooth_db";
+      const DB_VERSION = 1;
+      const STORE_NAME = "gallery";
       const MAX_PEERS = 5;
 
       const CLASSIC_STICKERS = [
@@ -1290,6 +1293,73 @@
 
       let currentLightboxItem = null;
       let audioCtx = null;
+      let dbPromise = null;
+
+      /* ---------------- IndexedDB Local Storage Engine ---------------- */
+      function openGalleryDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error("IndexedDB is not supported in this browser."));
+            return;
+          }
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
+              store.createIndex("timestamp", "timestamp", { unique: false });
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        return dbPromise;
+      }
+
+      async function idbGetAll() {
+        const db = await openGalleryDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbPut(item) {
+        const db = await openGalleryDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbDelete(id) {
+        const db = await openGalleryDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbClear() {
+        const db = await openGalleryDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
 
       function playBeep(freq = 660, duration = 0.09, type = "sine") {
         try {
@@ -1828,7 +1898,7 @@
 
         const finalCanvas = wrapWithBorder(frames, state.stripMode);
         const downloadUrl = finalCanvas.toDataURL("image/png"); // full crisp PNG for download
-        const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.75); // tiny JPEG for localStorage
+        const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.85); // crisp JPEG stored in IndexedDB
 
         const item = {
           id: uid(),
@@ -1837,7 +1907,7 @@
           timestamp: Date.now()
         };
 
-        saveToGallery(item);
+        await saveToGallery(item);
         if (state.autoSave) {
           downloadDataUrl(downloadUrl, `snapbooth-${item.timestamp}.png`);
         }
@@ -1855,35 +1925,65 @@
         a.remove();
       }
 
-      function loadGallery() {
+      function formatStorageSize(bytes) {
+        if (bytes < 1024 * 1024) {
+          return `${Math.round(bytes / 1024)} KB used`;
+        }
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB used`;
+      }
+
+      async function loadGallery() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          state.gallery = raw ? JSON.parse(raw) : [];
-        } catch (_) {
+          let items = await idbGetAll();
+
+          // One-time migration from legacy localStorage if present
+          try {
+            const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (legacyRaw) {
+              const legacyItems = JSON.parse(legacyRaw);
+              if (Array.isArray(legacyItems) && legacyItems.length > 0) {
+                for (const item of legacyItems) {
+                  await idbPut(item);
+                }
+                items = await idbGetAll();
+              }
+              localStorage.removeItem(LEGACY_STORAGE_KEY);
+            }
+          } catch (_) {}
+
+          state.gallery = items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        } catch (err) {
+          console.error("IndexedDB load error:", err);
           state.gallery = [];
         }
         renderGallery();
       }
 
-      function persistGallery() {
+      async function saveToGallery(item) {
+        state.gallery.unshift(item);
+        renderGallery();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.gallery));
+          await idbPut(item);
         } catch (err) {
-          alert("Local storage is full. Please delete older photos or download them.");
+          alert("Could not save photo to local browser storage (IndexedDB).");
+          console.error("IndexedDB save error:", err);
         }
       }
 
-      function saveToGallery(item) {
-        state.gallery.unshift(item);
-        persistGallery();
+      async function deleteFromGallery(id) {
+        state.gallery = state.gallery.filter((x) => x.id !== id);
         renderGallery();
+        try {
+          await idbDelete(id);
+        } catch (err) {
+          console.error("IndexedDB delete error:", err);
+        }
       }
 
       function renderGallery() {
         galleryGrid.innerHTML = "";
         const bytes = new Blob([JSON.stringify(state.gallery)]).size;
-        const kb = Math.round(bytes / 1024);
-        storageInfo.textContent = `${state.gallery.length} photo${state.gallery.length === 1 ? "" : "s"} • ${kb} KB used`;
+        storageInfo.textContent = `${state.gallery.length} photo${state.gallery.length === 1 ? "" : "s"} • ${formatStorageSize(bytes)}`;
 
         if (state.gallery.length === 0) {
           const empty = document.createElement("div");
@@ -1929,11 +2029,7 @@
           delBtn.className = "polaroid-btn del";
           delBtn.textContent = "✕";
           delBtn.title = "Delete";
-          delBtn.addEventListener("click", () => {
-            state.gallery = state.gallery.filter((x) => x.id !== item.id);
-            persistGallery();
-            renderGallery();
-          });
+          delBtn.addEventListener("click", () => deleteFromGallery(item.id));
 
           btns.appendChild(dlBtn);
           btns.appendChild(delBtn);
@@ -2324,12 +2420,16 @@
         broadcastSync({ type: "stickers", stickers: state.stickers });
       });
 
-      clearGalleryBtn.addEventListener("click", () => {
+      clearGalleryBtn.addEventListener("click", async () => {
         if (!state.gallery.length) return;
         if (confirm("Clear all photos from your local gallery?")) {
           state.gallery = [];
-          persistGallery();
           renderGallery();
+          try {
+            await idbClear();
+          } catch (err) {
+            console.error("IndexedDB clear error:", err);
+          }
         }
       });
 
