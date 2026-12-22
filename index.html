@@ -388,7 +388,7 @@
       box-shadow: 0 2px 8px rgba(168, 213, 242, 0.12);
     }
 
-    /* Camera Stage & Border Previews (Classic + Holiday Themes) */
+    /* Camera Stage & Border Previews */
     .stage-wrapper {
       position: relative;
       width: 100%;
@@ -862,7 +862,7 @@
       </div>
       <div>
         <h1>Snap<span>Booth</span></h1>
-        <p>Local Photobooth</p>
+        <p>Private Local Photobooth</p>
       </div>
     </div>
     <div id="duoStatusPill" class="status-pill">
@@ -892,8 +892,7 @@
           <button id="joinRoomBtn" type="button">Join Room</button>
           <button id="leaveRoomBtn" class="danger" type="button" style="display: none;">Leave Room</button>
         </div>
-        <p id="duoNote" class="duo-note">
-        </p>
+        <p id="duoNote" class="duo-note"></p>
       </section>
 
       <!-- Camera Card -->
@@ -930,7 +929,17 @@
               <option value="10">⏱️ Timer: 10s</option>
             </select>
             <button id="flashBtn" class="active" type="button">⚡ Flash: On</button>
-            <button id="stripBtn" type="button">🎞️ 4-Shot Strip: Off</button>
+            <select id="formatSelect" class="timer-select" title="Photo layout format">
+              <option value="single" selected>🖼️ Single Photo</option>
+              <option value="polaroid">📷 Polaroid (1-Shot)</option>
+              <option value="strip2">🎞️ 2-Shot Strip</option>
+              <option value="strip3">🎞️ 3-Shot Strip</option>
+              <option value="strip4">🎞️ 4-Shot Strip</option>
+              <option value="grid2x2">🔲 2×2 Grid (4-Shot)</option>
+              <option value="strip6">🎞️ 6-Shot Strip</option>
+              <option value="grid2x3">🔲 2×3 Grid (6-Shot)</option>
+              <option value="grid3x2">🔲 3×2 Grid (6-Shot)</option>
+            </select>
           </div>
           <button id="snapBtn" class="shutter-btn" type="button">📸 Snap Photo</button>
         </div>
@@ -1005,6 +1014,18 @@
       const DB_VERSION = 1;
       const STORE_NAME = "gallery";
       const MAX_PEERS = 5;
+
+      const FORMATS = {
+        single:   { label: "Single Photo", shots: 1, cols: 1, rows: 1, polaroid: false },
+        polaroid: { label: "Polaroid",     shots: 1, cols: 1, rows: 1, polaroid: true  },
+        strip2:   { label: "2-Shot Strip", shots: 2, cols: 1, rows: 2, polaroid: false },
+        strip3:   { label: "3-Shot Strip", shots: 3, cols: 1, rows: 3, polaroid: false },
+        strip4:   { label: "4-Shot Strip", shots: 4, cols: 1, rows: 4, polaroid: false },
+        grid2x2:  { label: "2×2 Grid",     shots: 4, cols: 2, rows: 2, polaroid: false },
+        strip6:   { label: "6-Shot Strip", shots: 6, cols: 1, rows: 6, polaroid: false },
+        grid2x3:  { label: "2×3 Grid",     shots: 6, cols: 2, rows: 3, polaroid: false },
+        grid3x2:  { label: "3×2 Grid",     shots: 6, cols: 3, rows: 2, polaroid: false }
+      };
 
       const CLASSIC_STICKERS = [
         { type: "emoji", value: "✨", label: "✨" },
@@ -1223,7 +1244,7 @@
         mirrored: true,
         timerSeconds: 3,
         flashOn: true,
-        stripMode: false,
+        formatId: "single",
         autoSave: true,
         themeId: "classic",
         filterId: "normal",
@@ -1267,7 +1288,7 @@
       const mirrorBtn = $("mirrorBtn");
       const timerSelect = $("timerSelect");
       const flashBtn = $("flashBtn");
-      const stripBtn = $("stripBtn");
+      const formatSelect = $("formatSelect");
       const snapBtn = $("snapBtn");
       const autoSaveBtn = $("autoSaveBtn");
 
@@ -1432,7 +1453,7 @@
           setStatus(
             "connected",
             `In Room (${count}/${MAX_PEERS})`,
-            "Synced! Themes, filters, borders, stickers, and snaps update every screen."
+            "Synced! Themes, filters, borders, stickers, formats, and snaps update every screen."
           );
         }
       }
@@ -1641,7 +1662,6 @@
         bordersBar.appendChild(b);
       });
 
-      /* Rounded tile helper for clean multi-person canvas captures */
       function drawRoundedVideoTile(ctx, video, dx, dy, dw, dh, radius, mirrored) {
         ctx.save();
         ctx.beginPath();
@@ -1705,11 +1725,14 @@
         });
       }
 
-      function captureFrameToCanvas(isStrip) {
+      function captureFrameToCanvas(format) {
         const participants = getActiveParticipants().slice(0, MAX_PEERS);
         const count = participants.length;
-        const w = isStrip ? 840 : 1080;
-        const h = isStrip ? 560 : (count === 5 ? 720 : 810);
+        const isSingleFrame = format.shots === 1;
+        const w = isSingleFrame ? 1080 : (format.cols > 1 ? 720 : 840);
+        const h = isSingleFrame
+          ? (count === 5 ? 720 : 810)
+          : (format.cols > 1 ? 540 : 560);
         const gap = count === 1 ? 0 : 10;
         const radius = count === 1 ? 10 : 14;
 
@@ -1771,19 +1794,27 @@
         return c;
       }
 
-      function wrapWithBorder(frames, isStrip) {
+      function wrapWithBorder(frames, format) {
         const borderId = state.borderId;
         const b = BORDERS.find((x) => x.id === borderId) || BORDERS[0];
         const theme = getCurrentTheme();
-        const pad = borderId === "none" ? (isStrip ? 28 : 0) : (isStrip ? 42 : 44);
-        const bottomPad = borderId === "none" ? (isStrip ? 72 : 0) : (isStrip ? 104 : 112);
-        const gap = isStrip ? 26 : 0;
+        const isMulti = frames.length > 1;
+        const isPolaroid = Boolean(format.polaroid);
 
+        const pad = isPolaroid ? 48 : (borderId === "none" ? (isMulti ? 28 : 0) : (isMulti ? 42 : 44));
+        const bottomPad = isPolaroid ? 190 : (borderId === "none" ? (isMulti ? 76 : 0) : (isMulti ? 104 : 112));
+        const gap = isMulti ? 24 : 0;
+
+        const cols = format.cols || 1;
+        const rows = format.rows || frames.length;
         const frameW = frames[0].width;
         const frameH = frames[0].height;
         const filmExtra = borderId === "film" ? 56 : 0;
-        const totalW = frameW + pad * 2 + filmExtra;
-        const totalH = frameH * frames.length + gap * (frames.length - 1) + pad + bottomPad;
+
+        const contentW = frameW * cols + gap * (cols - 1);
+        const contentH = frameH * rows + gap * (rows - 1);
+        const totalW = contentW + pad * 2 + filmExtra;
+        const totalH = contentH + pad + bottomPad;
 
         const out = document.createElement("canvas");
         out.width = totalW;
@@ -1797,11 +1828,10 @@
         } else if (b.bg) {
           ctx.fillStyle = b.bg;
         } else {
-          ctx.fillStyle = "#0f172a";
+          ctx.fillStyle = isPolaroid ? "#f8fafc" : "#0f172a";
         }
         ctx.fillRect(0, 0, totalW, totalH);
 
-        // Inner accent trim for holiday themes
         if (b.accent) {
           ctx.strokeStyle = b.accent;
           ctx.lineWidth = 6;
@@ -1820,17 +1850,20 @@
         }
 
         frames.forEach((f, idx) => {
-          const y = pad + idx * (frameH + gap);
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const x = offsetX + col * (frameW + gap);
+          const y = pad + row * (frameH + gap);
           ctx.save();
-          if (borderId !== "none" || isStrip) {
+          if (borderId !== "none" || isMulti || isPolaroid) {
             ctx.shadowColor = "rgba(2, 6, 23, 0.25)";
             ctx.shadowBlur = 14;
             ctx.shadowOffsetY = 4;
           }
           ctx.beginPath();
-          ctx.roundRect(offsetX, y, frameW, frameH, 12);
+          ctx.roundRect(x, y, frameW, frameH, isPolaroid ? 4 : 12);
           ctx.clip();
-          ctx.drawImage(f, offsetX, y);
+          ctx.drawImage(f, x, y);
           ctx.restore();
         });
 
@@ -1838,8 +1871,8 @@
           const captionText = theme.caption && theme.borderId === borderId
             ? theme.caption
             : "SnapBooth • " + new Date().toLocaleDateString();
-          ctx.fillStyle = b.textColor || "#cbd5e1";
-          ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillStyle = (isPolaroid && borderId === "none") ? "#334155" : (b.textColor || "#cbd5e1");
+          ctx.font = `${isPolaroid ? "700 34px" : "700 28px"} -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(captionText, totalW / 2, totalH - bottomPad / 2);
@@ -1867,16 +1900,18 @@
         state.isCapturing = true;
         snapBtn.disabled = true;
 
+        const format = FORMATS[state.formatId] || FORMATS.single;
+
         if (!fromRemote) {
           broadcastSync({
             type: "snap",
-            stripMode: state.stripMode,
+            formatId: state.formatId,
             timerSeconds: state.timerSeconds
           });
         }
 
         const frames = [];
-        const shots = state.stripMode ? 4 : 1;
+        const shots = format.shots;
         for (let i = 0; i < shots; i++) {
           if (state.timerSeconds > 0) {
             await runCountdown(state.timerSeconds);
@@ -1886,7 +1921,7 @@
             await new Promise((r) => setTimeout(r, 350));
           }
           playShutter();
-          frames.push(captureFrameToCanvas(state.stripMode));
+          frames.push(captureFrameToCanvas(format));
           if (state.flashOn) {
             await new Promise((r) => setTimeout(r, 120));
             setFlash(false);
@@ -1896,20 +1931,21 @@
           }
         }
 
-        const finalCanvas = wrapWithBorder(frames, state.stripMode);
-        const downloadUrl = finalCanvas.toDataURL("image/png"); // full crisp PNG for download
-        const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.85); // crisp JPEG stored in IndexedDB
+        const finalCanvas = wrapWithBorder(frames, format);
+        const downloadUrl = finalCanvas.toDataURL("image/png");
+        const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.85);
 
         const item = {
           id: uid(),
           dataUrl: galleryUrl,
-          isStrip: state.stripMode,
+          isStrip: format.shots > 1 || format.polaroid,
+          formatId: state.formatId,
           timestamp: Date.now()
         };
 
         await saveToGallery(item);
         if (state.autoSave) {
-          downloadDataUrl(downloadUrl, `snapbooth-${item.timestamp}.png`);
+          downloadDataUrl(downloadUrl, `snapbooth-${state.formatId}-${item.timestamp}.png`);
         }
 
         state.isCapturing = false;
@@ -1936,7 +1972,6 @@
         try {
           let items = await idbGetAll();
 
-          // One-time migration from legacy localStorage if present
           try {
             const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
             if (legacyRaw) {
@@ -2163,6 +2198,7 @@
             duoLayout: state.duoLayout,
             flashOn: state.flashOn,
             timerSeconds: state.timerSeconds,
+            formatId: state.formatId,
             stickers: state.stickers
           });
 
@@ -2201,17 +2237,21 @@
           } else if (data.type === "timer") {
             state.timerSeconds = Number(data.timerSeconds) || 0;
             timerSelect.value = String(state.timerSeconds);
+          } else if (data.type === "format" && FORMATS[data.formatId]) {
+            state.formatId = data.formatId;
+            formatSelect.value = state.formatId;
           } else if (data.type === "stickers" && Array.isArray(data.stickers)) {
             state.stickers = data.stickers;
             renderStickers();
           } else if (data.type === "snap") {
-            state.stripMode = Boolean(data.stripMode);
+            if (data.formatId && FORMATS[data.formatId]) {
+              state.formatId = data.formatId;
+              formatSelect.value = state.formatId;
+            }
             if (typeof data.timerSeconds === "number") {
               state.timerSeconds = data.timerSeconds;
               timerSelect.value = String(state.timerSeconds);
             }
-            stripBtn.classList.toggle("active", state.stripMode);
-            stripBtn.textContent = `🎞️ 4-Shot Strip: ${state.stripMode ? "On" : "Off"}`;
             performCapture(true);
           } else if (data.type === "hello") {
             if (data.themeId) applyTheme(data.themeId, false);
@@ -2222,6 +2262,10 @@
             if (typeof data.timerSeconds === "number") {
               state.timerSeconds = data.timerSeconds;
               timerSelect.value = String(state.timerSeconds);
+            }
+            if (data.formatId && FORMATS[data.formatId]) {
+              state.formatId = data.formatId;
+              formatSelect.value = state.formatId;
             }
             if (Array.isArray(data.stickers)) state.stickers = data.stickers;
             applyFilterToVideos();
@@ -2384,10 +2428,9 @@
         broadcastSync({ type: "flash", flashOn: state.flashOn });
       });
 
-      stripBtn.addEventListener("click", () => {
-        state.stripMode = !state.stripMode;
-        stripBtn.classList.toggle("active", state.stripMode);
-        stripBtn.textContent = `🎞️ 4-Shot Strip: ${state.stripMode ? "On" : "Off"}`;
+      formatSelect.addEventListener("change", (e) => {
+        state.formatId = e.target.value;
+        broadcastSync({ type: "format", formatId: state.formatId });
       });
 
       autoSaveBtn.addEventListener("click", () => {
