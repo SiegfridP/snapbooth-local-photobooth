@@ -1012,7 +1012,7 @@
       </div>
       <div>
         <h1>Snap<span>Booth</span></h1>
-        <p>Private Local Photobooth</p>
+        <p>Private Local &amp; Group Photobooth</p>
       </div>
     </div>
     <div id="duoStatusPill" class="status-pill">
@@ -1214,7 +1214,7 @@
           label: "🎄 Christmas",
           filterId: "xmas",
           borderId: "christmas",
-          caption: "Merry Christmas • " + new Date().getFullYear(),
+          caption: "Merry Christmas",
           stickers: [
             { type: "emoji", value: "🎅", label: "🎅" },
             { type: "emoji", value: "🎄", label: "🎄" },
@@ -1231,7 +1231,7 @@
           label: "🎆 New Year's",
           filterId: "sparkle",
           borderId: "newyear",
-          caption: "Happy New Year • " + (new Date().getFullYear() + 1),
+          caption: "Happy New Year",
           stickers: [
             { type: "emoji", value: "🎆", label: "🎆" },
             { type: "emoji", value: "🥂", label: "🥂" },
@@ -1248,7 +1248,7 @@
           label: "🧧 Lunar NY",
           filterId: "golden",
           borderId: "cny",
-          caption: "Gong Xi Fa Cai • " + new Date().getFullYear(),
+          caption: "Gong Xi Fa Cai",
           stickers: [
             { type: "emoji", value: "🧧", label: "🧧" },
             { type: "emoji", value: "🏮", label: "🏮" },
@@ -1350,7 +1350,7 @@
           label: "🥳 Fiesta",
           filterId: "contrast",
           borderId: "party",
-          caption: "Party Time • " + new Date().getFullYear(),
+          caption: "Party Time",
           stickers: [
             { type: "emoji", value: "🎈", label: "🎈" },
             { type: "emoji", value: "🎂", label: "🎂" },
@@ -1484,6 +1484,23 @@
       let currentLightboxVideoUrl = null;
       let audioCtx = null;
       let dbPromise = null;
+
+      /* Preload borderlogo.png safely (prevents tainted canvas on file://) */
+      const borderLogoImg = new Image();
+      let borderLogoLoaded = false;
+      let borderLogoBlocked = false;
+
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        borderLogoImg.crossOrigin = "anonymous";
+      }
+
+      borderLogoImg.onload = () => {
+        borderLogoLoaded = borderLogoImg.naturalWidth > 0 && borderLogoImg.naturalHeight > 0;
+      };
+      borderLogoImg.onerror = () => {
+        borderLogoLoaded = false;
+      };
+      borderLogoImg.src = "images/borderlogo.png";
 
       /* ---------------- IndexedDB Local Storage Engine ---------------- */
       function openGalleryDB() {
@@ -1723,6 +1740,13 @@
 
       function uid() {
         return Math.random().toString(36).slice(2, 9);
+      }
+
+      function formatShortDate(date = new Date()) {
+        const mm = String(date.getMonth() + 1).padStart(2, "0");
+        const dd = String(date.getDate()).padStart(2, "0");
+        const yy = String(date.getFullYear()).slice(-2);
+        return `${mm}/${dd}/${yy}`;
       }
 
       function addSticker(preset) {
@@ -1985,15 +2009,15 @@
         return c;
       }
 
-      function wrapWithBorder(frames, format) {
+      function wrapWithBorder(frames, format, forceNoLogo = false) {
         const borderId = state.borderId;
         const b = BORDERS.find((x) => x.id === borderId) || BORDERS[0];
-        const theme = getCurrentTheme();
+        const themeForBorder = HOLIDAY_THEMES.find((t) => t.borderId === borderId && t.caption);
         const isMulti = frames.length > 1;
         const isPolaroid = Boolean(format.polaroid);
 
         const pad = isPolaroid ? 48 : (borderId === "none" ? (isMulti ? 28 : 0) : (isMulti ? 44 : 46));
-        const bottomPad = isPolaroid ? 190 : (borderId === "none" ? (isMulti ? 76 : 0) : (isMulti ? 108 : 114));
+        const bottomPad = isPolaroid ? 220 : (borderId === "none" ? (isMulti ? 130 : 0) : (isMulti ? 160 : 170));
         const gap = isMulti ? 24 : 0;
 
         const cols = format.cols || 1;
@@ -2072,17 +2096,77 @@
         }
 
         if (bottomPad >= 64) {
-          const captionText = theme.caption && theme.borderId === borderId
-            ? theme.caption
-            : "SnapBooth • " + new Date().toLocaleDateString();
-          ctx.fillStyle = (isPolaroid && borderId === "none") ? "#3b304c" : (b.textColor || "#7a6d94");
-          ctx.font = `${isPolaroid ? "700 34px" : "700 28px"} -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          const shortDate = formatShortDate(new Date());
+          const dateText = themeForBorder
+            ? `${themeForBorder.caption} • ${shortDate}`
+            : shortDate;
+          const textColor = (isPolaroid && borderId === "none") ? "#3b304c" : (b.textColor || "#7a6d94");
+
+          ctx.save();
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(captionText, totalW / 2, totalH - bottomPad / 2);
+
+          const logoHeight = isPolaroid ? 115 : 92;
+          const canDrawLogo =
+            !forceNoLogo &&
+            !borderLogoBlocked &&
+            borderLogoLoaded &&
+            borderLogoImg.complete &&
+            borderLogoImg.naturalWidth > 0 &&
+            borderLogoImg.naturalHeight > 0;
+
+          const logoWidth = canDrawLogo
+            ? (borderLogoImg.naturalWidth / borderLogoImg.naturalHeight) * logoHeight
+            : logoHeight;
+          const centerX = totalW / 2;
+          const footerCenterY = totalH - bottomPad / 2;
+          const vGap = isPolaroid ? 24 : 20;
+
+          const logoY = footerCenterY - logoHeight / 2 - (isPolaroid ? 22 : 18);
+          const dateY = logoY + logoHeight + vGap + (isPolaroid ? 12 : 10);
+
+          let drewLogo = false;
+          if (canDrawLogo) {
+            try {
+              ctx.drawImage(borderLogoImg, centerX - logoWidth / 2, logoY, logoWidth, logoHeight);
+              drewLogo = true;
+            } catch (_) {
+              borderLogoBlocked = true;
+            }
+          }
+
+          if (!drewLogo) {
+            ctx.fillStyle = textColor;
+            ctx.font = `${isPolaroid ? "800 30px" : "800 24px"} -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            ctx.fillText("SnapBooth", centerX, logoY + logoHeight / 2);
+          }
+
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = textColor;
+          ctx.font = `${isPolaroid ? "600 22px" : "600 18px"} -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.fillText(dateText, centerX, dateY);
+          ctx.restore();
         }
 
         return out;
+      }
+
+      /* Safely export canvas even if borderlogo.png taints the canvas */
+      function exportBorderedCanvas(frames, format) {
+        let finalCanvas = wrapWithBorder(frames, format, false);
+        try {
+          const downloadUrl = finalCanvas.toDataURL("image/png");
+          const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.85);
+          return { downloadUrl, galleryUrl };
+        } catch (err) {
+          console.warn("Canvas export blocked by borderlogo.png (file:// or CORS). Retrying with text logo.", err);
+          borderLogoBlocked = true;
+          finalCanvas = wrapWithBorder(frames, format, true);
+          return {
+            downloadUrl: finalCanvas.toDataURL("image/png"),
+            galleryUrl: finalCanvas.toDataURL("image/jpeg", 0.85)
+          };
+        }
       }
 
       /* ---------------- Animated Strip Live Clip Recorder ---------------- */
@@ -2123,7 +2207,7 @@
           }
 
           const sampleFrames = shotClips.map((clip) => clip[0]);
-          const layoutRef = wrapWithBorder(sampleFrames, format);
+          const layoutRef = wrapWithBorder(sampleFrames, format, borderLogoBlocked);
 
           const maxDim = 1080;
           const scale = Math.min(1, maxDim / Math.max(layoutRef.width, layoutRef.height));
@@ -2135,13 +2219,13 @@
           recCanvas.height = outH;
           const ctx = recCanvas.getContext("2d");
 
-          const stream = recCanvas.captureStream(fps);
-          const options = mimeType
-            ? { mimeType, videoBitsPerSecond: 2_500_000 }
-            : { videoBitsPerSecond: 2_500_000 };
-
+          let stream;
           let recorder;
           try {
+            stream = recCanvas.captureStream(fps);
+            const options = mimeType
+              ? { mimeType, videoBitsPerSecond: 2_500_000 }
+              : { videoBitsPerSecond: 2_500_000 };
             recorder = new MediaRecorder(stream, options);
           } catch (_) {
             resolve(null);
@@ -2178,7 +2262,7 @@
             }
 
             const currentFrames = shotClips.map((clip) => clip[tick % clip.length]);
-            const framed = wrapWithBorder(currentFrames, format);
+            const framed = wrapWithBorder(currentFrames, format, borderLogoBlocked);
 
             ctx.clearRect(0, 0, outW, outH);
             ctx.drawImage(framed, 0, 0, outW, outH);
@@ -2210,87 +2294,93 @@
         state.isCapturing = true;
         snapBtn.disabled = true;
 
-        const format = FORMATS[state.formatId] || FORMATS.single;
+        try {
+          const format = FORMATS[state.formatId] || FORMATS.single;
 
-        if (!fromRemote) {
-          broadcastSync({
-            type: "snap",
+          if (!fromRemote) {
+            broadcastSync({
+              type: "snap",
+              formatId: state.formatId,
+              timerSeconds: state.timerSeconds,
+              liveOn: state.liveOn
+            });
+          }
+
+          const frames = [];
+          const shotClips = [];
+          const shots = format.shots;
+
+          if (state.liveOn) {
+            recBadge.classList.add("visible");
+          }
+
+          for (let i = 0; i < shots; i++) {
+            const buffer = state.liveOn ? startShotFrameBuffer(format, 12) : null;
+
+            if (state.timerSeconds > 0) {
+              await runCountdown(state.timerSeconds);
+            } else if (buffer) {
+              await new Promise((r) => setTimeout(r, 1400));
+            }
+
+            if (state.flashOn) {
+              setFlash(true);
+              await new Promise((r) => setTimeout(r, 350));
+            }
+            playShutter();
+            frames.push(captureFrameToCanvas(format));
+
+            if (state.flashOn) {
+              await new Promise((r) => setTimeout(r, 120));
+              setFlash(false);
+            }
+
+            if (buffer) {
+              shotClips.push(buffer.stop());
+            }
+
+            if (i < shots - 1) {
+              await new Promise((r) => setTimeout(r, 500));
+            }
+          }
+
+          recBadge.classList.remove("visible");
+
+          const { downloadUrl, galleryUrl } = exportBorderedCanvas(frames, format);
+
+          const liveResult =
+            state.liveOn && shotClips.length
+              ? await renderAnimatedStripVideo(shotClips, format, 12, 2)
+              : null;
+
+          const item = {
+            id: uid(),
+            dataUrl: galleryUrl,
+            videoBlob: liveResult?.blob || null,
+            videoMime: liveResult?.mime || null,
+            isStrip: format.shots > 1 || format.polaroid,
             formatId: state.formatId,
-            timerSeconds: state.timerSeconds,
-            liveOn: state.liveOn
-          });
+            timestamp: Date.now()
+          };
+
+          await saveToGallery(item);
+          if (state.autoSave) {
+            downloadDataUrl(downloadUrl, `snapbooth-${state.formatId}-${item.timestamp}.png`);
+            if (item.videoBlob) {
+              const ext = extFromMime(item.videoMime);
+              downloadBlob(item.videoBlob, `snapbooth-live-${state.formatId}-${item.timestamp}.${ext}`);
+            }
+          }
+        } catch (err) {
+          console.error("Capture error:", err);
+          alert("Something went wrong while capturing the photo. Please try again.");
+        } finally {
+          recBadge.classList.remove("visible");
+          countdownOverlay.classList.remove("visible");
+          setFlash(false);
+          state.isCapturing = false;
+          snapBtn.disabled = false;
         }
-
-        const frames = [];
-        const shotClips = [];
-        const shots = format.shots;
-
-        if (state.liveOn) {
-          recBadge.classList.add("visible");
-        }
-
-        for (let i = 0; i < shots; i++) {
-          const buffer = state.liveOn ? startShotFrameBuffer(format, 12) : null;
-
-          if (state.timerSeconds > 0) {
-            await runCountdown(state.timerSeconds);
-          } else if (buffer) {
-            await new Promise((r) => setTimeout(r, 1400));
-          }
-
-          if (state.flashOn) {
-            setFlash(true);
-            await new Promise((r) => setTimeout(r, 350));
-          }
-          playShutter();
-          frames.push(captureFrameToCanvas(format));
-
-          if (state.flashOn) {
-            await new Promise((r) => setTimeout(r, 120));
-            setFlash(false);
-          }
-
-          if (buffer) {
-            shotClips.push(buffer.stop());
-          }
-
-          if (i < shots - 1) {
-            await new Promise((r) => setTimeout(r, 500));
-          }
-        }
-
-        recBadge.classList.remove("visible");
-
-        const finalCanvas = wrapWithBorder(frames, format);
-        const downloadUrl = finalCanvas.toDataURL("image/png");
-        const galleryUrl = finalCanvas.toDataURL("image/jpeg", 0.85);
-
-        const liveResult =
-          state.liveOn && shotClips.length
-            ? await renderAnimatedStripVideo(shotClips, format, 12, 2)
-            : null;
-
-        const item = {
-          id: uid(),
-          dataUrl: galleryUrl,
-          videoBlob: liveResult?.blob || null,
-          videoMime: liveResult?.mime || null,
-          isStrip: format.shots > 1 || format.polaroid,
-          formatId: state.formatId,
-          timestamp: Date.now()
-        };
-
-        await saveToGallery(item);
-        if (state.autoSave) {
-          downloadDataUrl(downloadUrl, `snapbooth-${state.formatId}-${item.timestamp}.png`);
-          if (item.videoBlob) {
-            const ext = extFromMime(item.videoMime);
-            downloadBlob(item.videoBlob, `snapbooth-live-${state.formatId}-${item.timestamp}.${ext}`);
-          }
-        }
-
-        state.isCapturing = false;
-        snapBtn.disabled = false;
       }
 
       function downloadDataUrl(url, filename) {
@@ -2803,7 +2893,7 @@
           setStatus(
             "",
             `Solo (1/${MAX_PEERS})`,
-            ""
+            "100% free P2P room for up to 5 friends via PeerJS + Google STUN. Photos & live clips are saved locally on each device."
           );
         }
       }
